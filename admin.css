@@ -17,10 +17,10 @@ kbd.light { background: transparent; color: #ffffffcc; border-color: #ffffff55; 
 .setup-card > p { color: var(--muted); margin: 0 0 16px; }
 .a-kicker.dark { color: var(--wine-3); }
 .steps { padding: 0; margin: 0 0 20px; list-style: none; counter-reset: s; display: grid; gap: 10px; font-size: 14px; }
-.steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; align-items: baseline; }
+.steps li { counter-increment: s; position: relative; padding-left: 32px; line-height: 1.55; }
 .steps li::before {
-  content: counter(s); width: 20px; height: 20px; border-radius: 50%; background: var(--wine); color: #fff;
-  font-size: 11px; display: grid; place-items: center; transform: translateY(-1px);
+  content: counter(s); position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%;
+  background: var(--wine); color: #fff; font-size: 11px; display: grid; place-items: center;
 }
 .steps a { color: var(--wine-3); }
 #setupForm { display: flex; gap: 10px; flex-wrap: wrap; }

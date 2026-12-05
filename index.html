@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1796467068" />
+  <link rel="stylesheet" href="style.css?v=1796467237" />
 </head>
 <body>
   <header class="hero">
@@ -39,12 +39,19 @@
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.5"/></svg>
         <input id="q" type="search" placeholder="Buscar" autocomplete="off" />
       </label>
-      <select id="sort" aria-label="Ordenar">
-        <option value="lista">Ordenar</option>
-        <option value="barato">Precio: menor a mayor</option>
-        <option value="caro">Precio: mayor a menor</option>
-        <option value="nombre">Nombre</option>
-      </select>
+      <div class="sorter" id="sorter">
+        <button type="button" class="sort-btn" id="sortBtn" aria-haspopup="listbox" aria-expanded="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3v10M4 13l-2-2M4 13l2-2M12 13V3M12 3l-2 2M12 3l2 2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span id="sortLabel">Ordenar</span>
+          <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <ul class="sort-menu" id="sortMenu" role="listbox" hidden>
+          <li role="option" data-v="lista" aria-selected="true">Como los acomodé</li>
+          <li role="option" data-v="barato" aria-selected="false">Precio: de menor a mayor</li>
+          <li role="option" data-v="caro" aria-selected="false">Precio: de mayor a menor</li>
+          <li role="option" data-v="nombre" aria-selected="false">Nombre: A – Z</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -63,7 +70,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="config.js?v=1796467068"></script>
-  <script src="app.js?v=1796467068"></script>
+  <script src="config.js?v=1796467237"></script>
+  <script src="app.js?v=1796467237"></script>
 </body>
 </html>

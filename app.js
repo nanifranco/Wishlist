@@ -85,7 +85,34 @@
   );
 
   $("#q").addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
-  $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
+  // menú de ordenar
+  const sortBtn = $("#sortBtn"), sortMenu = $("#sortMenu");
+  const labels = { lista: "Ordenar", barato: "Menor precio", caro: "Mayor precio", nombre: "A – Z" };
+  const openSort = (open) => {
+    sortMenu.hidden = !open;
+    sortBtn.setAttribute("aria-expanded", open);
+    if (open) sortMenu.querySelector('[aria-selected="true"]').focus?.();
+  };
+  sortBtn.addEventListener("click", () => openSort(sortMenu.hidden));
+  sortMenu.querySelectorAll("li").forEach((li) => (li.tabIndex = -1));
+  function pickSort(li) {
+    state.sort = li.dataset.v;
+    sortMenu.querySelectorAll("li").forEach((x) => x.setAttribute("aria-selected", x === li));
+    $("#sortLabel").textContent = labels[state.sort];
+    sortBtn.classList.toggle("on", state.sort !== "lista");
+    openSort(false);
+    sortBtn.focus();
+    render();
+  }
+  sortMenu.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) pickSort(li); });
+  sortMenu.addEventListener("keydown", (e) => {
+    const items = [...sortMenu.querySelectorAll("li")], i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (items[i]) pickSort(items[i]); }
+    if (e.key === "Escape") { openSort(false); sortBtn.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!$("#sorter").contains(e.target)) openSort(false); });
 
   function visible() {
     const r = RANGOS.find((x) => x.id === state.rango);

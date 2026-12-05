@@ -210,7 +210,7 @@ footer { text-align: center; padding: 30px 20px 70px; }
   .stats { gap: 24px; }
   .controls { padding: 20px; }
   .group { flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; }
-  .controls { overflow: hidden; }
+  .controls { overflow: visible; }
   .chips { min-width: 0; }
   .chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; }
   .chip { white-space: nowrap; }
@@ -301,3 +301,39 @@ h1 em::after {
 .count { animation: fade .6s 1.6s ease both; }
 .card { animation-delay: calc(1.65s + var(--i) * 70ms); }
 .card.no-intro { animation-delay: calc(var(--i) * 40ms); }
+
+/* ---------- ordenar ---------- */
+.sorter { position: relative; flex: none; }
+.sort-btn {
+  font: inherit; font-size: 13px; color: var(--ink); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px;
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; transition: all .2s ease;
+}
+.sort-btn svg { width: 14px; height: 14px; color: var(--wine-3); }
+.sort-btn .chev { width: 11px; height: 11px; transition: transform .25s ease; }
+.sort-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.sort-btn:hover { border-color: var(--wine-3); }
+.sort-btn.on { background: var(--wine); border-color: var(--wine); color: var(--ivory); }
+.sort-btn.on svg { color: var(--ivory); }
+.sort-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 230px;
+  list-style: none; margin: 0; padding: 6px; background: var(--ivory);
+  border: 1px solid var(--line); box-shadow: 0 24px 50px -24px #2a071066;
+  transform-origin: top right; animation: menuIn .18s ease;
+}
+@keyframes menuIn { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.sort-menu li {
+  padding: 10px 14px 10px 34px; font-size: 14px; cursor: pointer; position: relative; outline: 0;
+  font-family: var(--serif); font-size: 17px;
+}
+.sort-menu li:hover, .sort-menu li:focus { background: #5a0f1d0b; color: var(--wine); }
+.sort-menu li[aria-selected="true"] { color: var(--wine); }
+.sort-menu li[aria-selected="true"]::before {
+  content: ""; position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px;
+  border-radius: 50%; background: var(--wine);
+}
+@media (max-width: 600px) {
+  .sorter { flex: 1 1 100%; }
+  .sort-btn { width: 100%; justify-content: center; }
+  .sort-menu { left: 0; right: 0; }
+}
