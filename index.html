@@ -13,7 +13,23 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div id="intro" aria-hidden="true">
+    <div class="curtain c-left"></div>
+    <div class="curtain c-right"></div>
+    <div class="intro-center">
+      <svg class="seal" viewBox="0 0 120 120">
+        <circle class="ring" cx="60" cy="60" r="54" />
+        <circle class="ring inner" cx="60" cy="60" r="46" />
+        <text x="60" y="78" text-anchor="middle">N</text>
+      </svg>
+      <p class="intro-txt">una lista hecha con cariño</p>
+    </div>
+  </div>
   <header class="hero">
+    <div class="pattern" aria-hidden="true"></div>
+    <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+    <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+    <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
     <div class="hero-inner">
       <p class="eyebrow">Wishlist · Nani Franco</p>
       <h1>Gracias por querer<br /><em>regalarme algo</em></h1>
@@ -53,6 +69,7 @@
     </div>
   </section>
 
+  <div class="divider" aria-hidden="true"><span></span><em>la lista</em><span></span></div>
   <p class="count" id="count"></p>
   <main class="board" id="board"></main>
   <p class="empty" id="empty" hidden>No hay nada con esos filtros.</p>

@@ -92,4 +92,15 @@ window.WISHLIST = [
     notas: "Compartir tiempo juntos siempre cuenta.",
     loTengo: false,
   },
+  {
+    nombre: "Ejemplo: viaje a Japón",
+    categoria: "Experiencias",
+    precio: 60000,
+    ganas: 3,
+    link: null,
+    imagen: null,
+    emoji: "🗻",
+    notas: "No pasa nada si no, pero ¿y si sí?",
+    loTengo: false,
+  },
 ];
