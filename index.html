@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>La wishlist de Nani</title>
+  <meta name="description" content="Por si algún día quieres regalarme algo ✦" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,800;1,9..144,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="hero">
+    <p class="kicker">✦ lista de deseos · edición permanente ✦</p>
+    <h1>La wishlist<br /><em>de Nani</em></h1>
+    <p class="lede">Por si algún día te nace regalarme algo. Sin presión, con mucho cariño.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section class="controls" aria-label="Filtros">
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <label class="search">
+        <span>⌕</span>
+        <input id="q" type="search" placeholder="buscar…" autocomplete="off" />
+      </label>
+      <select id="sort" aria-label="Ordenar">
+        <option value="ganas">Lo que más quiero</option>
+        <option value="barato">Precio ↑</option>
+        <option value="caro">Precio ↓</option>
+        <option value="nombre">A–Z</option>
+      </select>
+      <label class="toggle">
+        <input type="checkbox" id="hideGot" />
+        <span>ocultar lo que ya tengo</span>
+      </label>
+    </div>
+    <div class="budget">
+      <label for="budget">Tu presupuesto: <strong id="budgetOut">sin límite</strong></label>
+      <input type="range" id="budget" min="0" max="100" value="100" />
+    </div>
+  </section>
+
+  <main class="board" id="board"></main>
+  <p class="empty" id="empty" hidden>Nada por aquí con esos filtros. Prueba con otros ✦</p>
+
+  <section class="surprise">
+    <button id="surpriseBtn" class="big-btn">🎲 elige por mí</button>
+  </section>
+
+  <footer>
+    <button id="share" class="share">copiar link de esta lista</button>
+    <p>hecho con amor (y un poquito de código) · Nani</p>
+  </footer>
+
+  <dialog id="modal">
+    <button class="close" id="close" aria-label="Cerrar">×</button>
+    <div id="modalBody"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="items.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
