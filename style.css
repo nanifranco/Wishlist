@@ -368,3 +368,15 @@ h1 em::after {
 body:not(.ready) { overflow: hidden; }
 body:not(.ready) .hero *, body:not(.ready) .controls, body:not(.ready) .count, body:not(.ready) .card,
 body:not(.ready) h1 em::after { animation-play-state: paused !important; }
+
+/* ===== más protagonismo a los GIFs ===== */
+.ld-frame {
+  width: clamp(240px, min(78vw, 62vh), 460px); height: clamp(240px, min(78vw, 62vh), 460px);
+  padding: 10px; border-radius: 36px;
+}
+.ld-frame img { border-radius: 28px; }
+.ld-txt { font-size: 28px; margin-top: 28px; }
+.ld-bar { width: 160px; }
+
+.hero-gif { width: clamp(220px, 24vw, 310px); padding: 10px 10px 34px; margin-top: 44px; }
+@media (max-width: 600px) { .hero-gif { width: 62vw; margin-top: 32px; padding: 8px 8px 26px; } }
