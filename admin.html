@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1796468021" />
-  <link rel="stylesheet" href="admin.css?v=1796468021" />
+  <link rel="stylesheet" href="style.css?v=1796468981" />
+  <link rel="stylesheet" href="admin.css?v=1796468981" />
 </head>
 <body class="admin">
 
@@ -22,11 +22,11 @@
       <h1>Mi panel</h1>
       <p>Para guardar cambios, el panel necesita una llave de GitHub. Se pide <b>una sola vez</b> en cada dispositivo.</p>
       <ol class="steps">
-        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Abre esta página de GitHub ↗</a></li>
-        <li>Ponle de nombre <em>wishlist</em> y elige cuándo expira.</li>
-        <li><b>Repository access</b> → <b>Only select repositories</b> → <b>Wishlist</b>.</li>
-        <li><b>Permissions</b> → <b>Contents</b> → <b>Read and write</b>.</li>
-        <li>Dale a <b>Generate token</b>, cópialo y pégalo aquí:</li>
+        <li><a id="tokenLink" href="https://github.com/settings/personal-access-tokens/new?name=wishlist&amp;description=Panel%20de%20mi%20wishlist&amp;target_name=nanifranco&amp;expires_in=366&amp;contents=write" target="_blank" rel="noopener">Abre esta página de GitHub ↗</a> (ya viene casi todo lleno).</li>
+        <li>En <b>Repository access</b> elige <b>Only select repositories</b> y selecciona <b>Wishlist</b>.</li>
+        <li>Revisa que en <b>Permissions</b> diga <b>Contents: Read and write</b>.</li>
+        <li>Baja y toca <b>Generate token</b>. Copia la llave que aparece (empieza con <em>github_pat_</em>).</li>
+        <li>Regresa aquí, pégala abajo y toca <b>Conectar</b>.</li>
       </ol>
       <form id="setupForm">
         <input id="tokenInput" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required />
@@ -243,7 +243,7 @@
     <button id="snackUndo" hidden>Deshacer</button>
   </div>
 
-  <script src="config.js?v=1796468021"></script>
-  <script src="admin.js?v=1796468021"></script>
+  <script src="config.js?v=1796468981"></script>
+  <script src="admin.js?v=1796468981"></script>
 </body>
 </html>
