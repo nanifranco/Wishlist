@@ -1,11 +1,26 @@
 (async () => {
   const $ = (s) => document.querySelector(s);
 
+  // pantalla de carga: se queda al menos un momento para que se vea el GIF
+  const t0 = Date.now();
+  const MIN = matchMedia("(prefers-reduced-motion: reduce)").matches ? 300 : 2200;
+  let loaderGone = false;
+  function hideLoader() {
+    if (loaderGone) return;
+    loaderGone = true;
+    const l = document.getElementById("loader");
+    l.classList.add("out");
+    document.body.classList.add("ready");
+    setTimeout(() => l.remove(), 700);
+  }
+  setTimeout(hideLoader, 9000); // por si algo tarda demasiado
+
   let data;
   try {
     data = await window.loadWishlist();
   } catch {
     $("#count").textContent = "No se pudo cargar la lista. Intenta de nuevo en un momento.";
+    hideLoader();
     return;
   }
 
@@ -210,7 +225,8 @@
   });
 
   render();
+  setTimeout(hideLoader, Math.max(0, MIN - (Date.now() - t0)));
   setTimeout(() => { introDone = true; }, 100);
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h) setTimeout(() => open(h), 300);
+  if (h) setTimeout(() => open(h), Math.max(0, MIN - (Date.now() - t0)) + 500);
 })();

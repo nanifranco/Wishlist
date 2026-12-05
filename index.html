@@ -10,9 +10,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1796467237" />
+  <link rel="stylesheet" href="style.css?v=1796467654" />
 </head>
 <body>
+  <div id="loader" role="status" aria-label="Cargando">
+    <div class="ld-inner">
+      <div class="ld-frame">
+        <img src="https://i.pinimg.com/originals/99/2b/79/992b79489fd97562dcebaffe7df164ff.gif"
+             alt="" width="220" height="220" onerror="this.parentNode.classList.add('noimg')" />
+      </div>
+      <p class="ld-txt">Cargando<span class="ld-dots"><i>.</i><i>.</i><i>.</i></span></p>
+      <div class="ld-bar"><i></i></div>
+    </div>
+  </div>
   <header class="hero">
     <div class="hero-inner">
       <h1 aria-label="Gracias por querer regalarme algo"><span class="w"><span style="--d:0">Gracias</span></span> <span class="w"><span style="--d:1">por</span></span> <span class="w"><span style="--d:2">querer</span></span><br /><em><span class="w"><span style="--d:3">regalarme</span></span> <span class="w"><span style="--d:4">algo</span></span></em></h1>
@@ -70,7 +80,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="config.js?v=1796467237"></script>
-  <script src="app.js?v=1796467237"></script>
+  <script src="config.js?v=1796467654"></script>
+  <script src="app.js?v=1796467654"></script>
 </body>
 </html>
