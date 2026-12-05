@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1796468981" />
-  <link rel="stylesheet" href="admin.css?v=1796468981" />
+  <link rel="stylesheet" href="style.css?v=1796469619" />
+  <link rel="stylesheet" href="admin.css?v=1796469619" />
 </head>
 <body class="admin">
 
@@ -38,79 +38,56 @@
 
   <!-- ============ Panel ============ -->
   <div id="app" hidden>
-    <header class="a-head">
-      <div class="a-head-inner">
-        <div>
-          <p class="a-kicker">Solo para ti</p>
-          <h1>Mi panel</h1>
-        </div>
-        <div class="a-head-actions">
+    <header class="p-head">
+      <div class="p-head-inner">
+        <h1>Mi wishlist</h1>
+        <div class="p-links">
           <span class="status" id="status" role="status" aria-live="polite"></span>
-          <button class="hbtn" id="copyLink" title="Copiar el link que mandas">Copiar link</button>
-          <a class="hbtn" href="./" target="_blank" rel="noopener" title="Abrir la página como la ven los demás">Ver como invitado ↗</a>
+          <a href="./" target="_blank" rel="noopener">Ver mi página ↗</a>
+          <button type="button" id="copyLink">Copiar link</button>
         </div>
       </div>
-      <nav class="tabs" role="tablist">
-        <button role="tab" data-tab="lista" aria-selected="true">Mi lista <span id="nPend"></span></button>
-        <button role="tab" data-tab="recibidos" aria-selected="false">Ya recibí <span id="nRec"></span></button>
-      </nav>
     </header>
 
-    <div class="toolbar" id="toolbar">
-      <div class="toolbar-inner">
-        <label class="a-search">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6"/></svg>
-          <input id="search" type="search" placeholder="Buscar regalo…" autocomplete="off" />
-          <kbd>/</kbd>
-        </label>
-        <button class="btn ghost sm" id="addCatTop">+ Categoría</button>
-        <button class="btn sm" id="addItemTop">+ Regalo <kbd class="light">N</kbd></button>
+    <div class="p-bar">
+      <div class="seg-tabs" role="tablist">
+        <button role="tab" data-tab="lista" aria-selected="true">Por regalar <span id="nPend"></span></button>
+        <button role="tab" data-tab="recibidos" aria-selected="false">Ya recibí <span id="nRec"></span></button>
       </div>
+      <label class="p-search">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6"/></svg>
+        <input id="search" type="search" placeholder="Buscar" autocomplete="off" />
+      </label>
     </div>
 
-    <main class="a-main">
-      <!-- Mi lista -->
+    <main class="p-main">
       <section id="view-lista">
         <div class="banner" id="exBanner" hidden>
-          <div>
-            <b>Estos son regalos de ejemplo.</b>
-            <span>Bórralos cuando empieces a poner los tuyos.</span>
-          </div>
-          <button class="btn ghost sm" id="clearExamples">Borrar ejemplos</button>
+          <span>Estos son regalos de ejemplo.</span>
+          <button class="link sm" id="clearExamples">Borrar ejemplos</button>
         </div>
         <div id="sections"></div>
         <div class="no-results" id="noResults" hidden></div>
         <div class="new-cat" id="newCatBox">
-          <button class="new-cat-btn" id="newCatBtn">
-            <span class="plus">+</span>
-            <span><b>Nueva categoría</b><small>Ej. Ropa, Libros, Experiencias…</small></span>
-          </button>
+          <button class="new-cat-btn" id="newCatBtn">+ Nueva categoría</button>
           <form class="new-cat-form" id="newCatForm" hidden>
             <input id="newCatInput" placeholder="Nombre de la categoría" maxlength="40" />
             <button class="btn sm" type="submit">Crear</button>
-            <button class="btn ghost sm" type="button" id="newCatCancel">Cancelar</button>
+            <button class="link sm" type="button" id="newCatCancel">Cancelar</button>
           </form>
         </div>
       </section>
 
-      <!-- Ya recibí -->
       <section id="view-recibidos" hidden>
-        <p class="hint">Esto ya no aparece en la página que mandas. Solo tú lo ves aquí.</p>
-        <div id="recList" class="items"></div>
+        <div id="recList" class="grid"></div>
       </section>
     </main>
 
-    <footer class="a-foot">
-      <p class="shortcuts">
-        <span><kbd>N</kbd> nuevo regalo</span>
-        <span><kbd>/</kbd> buscar</span>
-        <span><kbd>⌘</kbd><kbd>Z</kbd> deshacer</span>
-        <span><kbd>Esc</kbd> cerrar</span>
-      </p>
-      <button class="link" id="logout">Desconectar este dispositivo</button>
+    <footer class="p-foot">
+      <button class="link sm" id="logout">Desconectar este dispositivo</button>
     </footer>
 
-    <button class="fab" id="fab" aria-label="Agregar regalo">+</button>
+    <button class="fab" id="fab" aria-label="Agregar regalo"><span>+</span> Regalo</button>
   </div>
 
   <!-- ============ Hoja de regalo ============ -->
@@ -243,7 +220,7 @@
     <button id="snackUndo" hidden>Deshacer</button>
   </div>
 
-  <script src="config.js?v=1796468981"></script>
-  <script src="admin.js?v=1796468981"></script>
+  <script src="config.js?v=1796469619"></script>
+  <script src="admin.js?v=1796469619"></script>
 </body>
 </html>

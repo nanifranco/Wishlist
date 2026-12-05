@@ -19,7 +19,6 @@
   try {
     data = await window.loadWishlist();
   } catch {
-    $("#count").textContent = "No se pudo cargar la lista. Intenta de nuevo en un momento.";
     hideLoader();
     return;
   }
@@ -149,8 +148,6 @@
 
   function render() {
     const list = visible();
-    $("#empty").hidden = list.length > 0;
-    $("#count").textContent = list.length === 1 ? "1 deseo" : `${list.length} deseos`;
     $("#board").innerHTML = list
       .map((it, n) => `
         <button class="card${introDone ? " no-intro" : ""}" data-id="${esc(it.id)}" style="--tint:${tintOf(it)}; --i:${n}">
@@ -216,13 +213,6 @@
     try { await navigator.clipboard.writeText(text); toast(msg); }
     catch { prompt("Copia este link:", text); }
   }
-  $("#share").addEventListener("click", async () => {
-    const url = location.origin + location.pathname;
-    if (navigator.share) {
-      try { await navigator.share({ title: "Wishlist · Nani", url }); return; } catch {}
-    }
-    copy(url, "Link copiado");
-  });
 
   render();
   setTimeout(hideLoader, Math.max(0, MIN - (Date.now() - t0)));

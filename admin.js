@@ -167,48 +167,37 @@
   const recs = () => data.regalos.filter((r) => r.recibido);
   const matches = (r) => !query || norm(r.nombre + " " + r.notas + " " + r.categoria).includes(query);
 
-  function thumb(r) {
+  function art(r) {
     const img = safeUrl(r.imagen);
-    return `<div class="thumb" style="--tint:${tintOf(r.id)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : esc(r.emoji || "🎁")}</div>`;
+    return `<div class="t-art" style="--tint:${tintOf(r.id)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" />` : `<span>${esc(r.emoji || "🎁")}</span>`}</div>`;
   }
   function rowHTML(r) {
-    const p = priceOf(r), rg = rangoDe(p);
+    const p = priceOf(r);
     return `
-      <div class="row" data-id="${esc(r.id)}" tabindex="0" aria-label="Editar ${esc(r.nombre)}">
-        <span class="handle" data-drag="item" title="Arrastra para mover" aria-hidden="true">${GRIP}</span>
-        ${thumb(r)}
-        <div>
-          <div class="r-name">${esc(r.nombre)}</div>
-          <div class="r-meta">
-            ${r.cantidad > 1 ? `<span class="qty">× ${r.cantidad}</span>` : ""}
-            <span>${money(p)}${rg?.fun ? " · " + rg.label : ""}</span>
-            ${r.ganas === 3 ? `<span class="fav">★ Favorito</span>` : `<span>${ganasTxt[r.ganas || 1]}</span>`}
-            ${!safeUrl(r.link) ? `<span class="warn">sin link</span>` : ""}
-          </div>
+      <div class="tile row" data-id="${esc(r.id)}" tabindex="0" aria-label="Editar ${esc(r.nombre)}">
+        ${art(r)}
+        ${r.ganas === 3 ? `<span class="t-fav" title="Lo que más quiero">★</span>` : ""}
+        <button class="t-more" data-menu="item" aria-label="Más opciones">⋯</button>
+        <div class="t-info">
+          <div class="t-name">${esc(r.nombre)}</div>
+          <div class="t-price">${money(p)}${r.cantidad > 1 ? ` · ×${r.cantidad}` : ""}</div>
         </div>
-        <div class="r-actions">
-          <button class="got-btn" data-act="got" title="Marcar como recibido">${CHECK}<span>Ya lo recibí</span></button>
-          <button class="icon-btn" data-menu="item" aria-label="Más opciones">⋯</button>
-        </div>
+        <button class="t-got" data-act="got">${CHECK} Ya lo recibí</button>
       </div>`;
   }
   function recRowHTML(r) {
     return `
-      <div class="row" data-id="${esc(r.id)}" tabindex="0" aria-label="Editar ${esc(r.nombre)}" style="grid-template-columns: 52px 1fr auto; padding-left: 10px">
-        ${thumb(r)}
-        <div>
-          <div class="r-name">${esc(r.nombre)}</div>
-          <div class="r-meta">
-            <span>${esc(r.categoria)}</span>
-            ${r.fechaRecibido ? `<span>Recibido el ${fecha(r.fechaRecibido)}</span>` : ""}
-          </div>
+      <div class="tile row got" data-id="${esc(r.id)}" tabindex="0" aria-label="Editar ${esc(r.nombre)}">
+        ${art(r)}
+        <button class="t-more" data-menu="rec" aria-label="Más opciones">⋯</button>
+        <div class="t-info">
+          <div class="t-name">${esc(r.nombre)}</div>
+          <div class="t-price">${r.fechaRecibido ? "Recibido el " + fecha(r.fechaRecibido) : esc(r.categoria)}</div>
         </div>
-        <div class="r-actions">
-          <button class="got-btn" data-act="unget" title="Regresar a la lista pública">↺ <span>Regresar a la lista</span></button>
-          <button class="icon-btn" data-menu="rec" aria-label="Más opciones">⋯</button>
-        </div>
+        <button class="t-got" data-act="unget">↺ Regresar a la lista</button>
       </div>`;
   }
+  const addTile = `<button class="tile add-tile" data-act="add-here"><span class="plus">+</span><span>Agregar regalo</span></button>`;
 
   function render() {
     const P = pend(), R = recs();
@@ -226,15 +215,11 @@
       return `
         <section class="cat-sec" data-cat="${esc(c)}">
           <div class="cat-head">
-            <span class="handle" data-drag="cat" title="Arrastra para reordenar categorías" aria-hidden="true">${GRIP}</span>
             <button class="cat-name" data-act="rename" title="Toca para cambiar el nombre">${esc(c)}</button>
             <span class="cat-count">${all.length}</span>
-            <span class="spacer"></span>
-            <button class="add-here" data-act="add-here">+ Agregar aquí</button>
-            <button class="icon-btn" data-menu="cat" aria-label="Opciones de ${esc(c)}">⋯</button>
+            <button class="t-more cat-more" data-menu="cat" aria-label="Opciones de ${esc(c)}">⋯</button>
           </div>
-          <div class="items">${list.map(rowHTML).join("")}</div>
-          ${all.length ? "" : `<div class="empty-cat">Aún no hay regalos en ${esc(c)}. <button data-act="add-here">Agregar uno</button></div>`}
+          <div class="grid items">${list.map(rowHTML).join("")}${query ? "" : addTile}</div>
         </section>`;
     }).join("");
 
@@ -246,8 +231,8 @@
         <button class="btn sm" data-act="create-from-search">+ Crear “${esc($("#search").value)}”</button>`;
     } else if (!data.categorias.length) {
       nr.hidden = false;
-      nr.innerHTML = `<div class="empty-big"><div class="ico">🎁</div><p>Tu lista está vacía</p>
-        <small>Empieza creando una categoría (ej. Ropa, Libros) o agrega tu primer regalo directo.</small>
+      nr.innerHTML = `<div class="empty-big"><p>Tu lista está vacía</p>
+        <small>Crea una categoría abajo, o agrega tu primer regalo.</small>
         <button class="btn sm" data-act="first-item">+ Agregar mi primer regalo</button></div>`;
     } else nr.hidden = true;
     $("#newCatBox").hidden = !!query;
@@ -256,19 +241,18 @@
     const RL = R.filter(matches).sort((a, b) => (b.fechaRecibido || "").localeCompare(a.fechaRecibido || ""));
     $("#recList").innerHTML = RL.length
       ? RL.map(recRowHTML).join("")
-      : `<div class="empty-big"><div class="ico">💝</div><p>${query ? "Nada con esa búsqueda" : "Todavía nada por aquí"}</p>
-         <small>Cuando te regalen algo, toca <b>Ya lo recibí</b> en tu lista y se moverá aquí.</small></div>`;
+      : `<div class="empty-big"><p>${query ? "Nada con esa búsqueda" : "Todavía nada por aquí"}</p>
+         <small>Cuando te regalen algo, toca <b>Ya lo recibí</b> y aparecerá aquí. Solo tú lo ves.</small></div>`;
   }
 
   // ---------------------------------------------------------------- vistas
   function setView(v) {
     view = v;
-    $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === v));
+    $$(".seg-tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === v));
     $("#view-lista").hidden = v !== "lista";
     $("#view-recibidos").hidden = v !== "recibidos";
-    $("#addCatTop").hidden = v !== "lista";
   }
-  $$(".tabs button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.tab)));
+  $$(".seg-tabs button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.tab)));
 
   $("#search").addEventListener("input", (e) => { query = norm(e.target.value.trim()); render(); });
 
@@ -381,7 +365,6 @@
   }
   function closeNewCat() { $("#newCatBtn").hidden = false; $("#newCatForm").hidden = true; }
   $("#newCatBtn").addEventListener("click", openNewCat);
-  $("#addCatTop").addEventListener("click", openNewCat);
   $("#newCatCancel").addEventListener("click", closeNewCat);
   $("#newCatForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -933,7 +916,6 @@
   });
 
   // ---------------------------------------------------------------- botones generales y atajos
-  $("#addItemTop").addEventListener("click", () => openSheet(null));
   $("#fab").addEventListener("click", () => openSheet(null));
   $("#copyLink").addEventListener("click", async () => {
     const url = new URL("./", location.href).href;
