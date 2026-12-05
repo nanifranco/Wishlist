@@ -2,15 +2,16 @@
 //
 // Campos:
 //   nombre     → lo que quieres (obligatorio)
-//   categoria  → texto libre; se vuelve un filtro automáticamente
-//   precio     → número en MXN (o null si no sabes)
-//   ganas      → 3 = lo quiero muchísimo · 2 = mucho · 1 = estaría padre
+//   categoria  → texto libre; cada categoría distinta se vuelve un filtro
+//   precio     → número en MXN (o null si varía / no sabes)
+//   ganas      → 3 = lo que más quiero · 2 = me encantaría · 1 = estaría lindo
 //   link       → dónde se compra (o null)
 //   imagen     → URL de una foto (o null y se usa el emoji)
 //   emoji      → se muestra si no hay imagen
 //   notas      → talla, color, modelo, "cualquiera de estos sirve", etc.
-//   loTengo    → true cuando ya te lo regalaron (sale tachado)
+//   loTengo    → true cuando ya te lo regalaron
 //
+// Los filtros de precio están en app.js (RANGOS) por si quieres cambiar los cortes.
 // Los de abajo son ejemplos: bórralos y pon los tuyos.
 
 window.WISHLIST = [
@@ -22,28 +23,50 @@ window.WISHLIST = [
     link: null,
     imagen: null,
     emoji: "🎧",
-    notas: "Color negro o blanco, cualquiera.",
+    notas: "En negro o blanco, cualquiera.",
     loTengo: false,
   },
   {
     nombre: "Ejemplo: libro de dirección de arte",
-    categoria: "Cine",
-    precio: 600,
+    categoria: "Libros",
+    precio: 650,
     ganas: 2,
     link: null,
     imagen: null,
-    emoji: "🎬",
+    emoji: "📖",
     notas: "",
     loTengo: false,
   },
   {
-    nombre: "Ejemplo: set de cinceles para madera",
-    categoria: "Taller",
+    nombre: "Ejemplo: perfume",
+    categoria: "Belleza",
+    precio: 1800,
+    ganas: 3,
+    link: null,
+    imagen: null,
+    emoji: "🌹",
+    notas: "Presentación de 50 ml está perfecta.",
+    loTengo: false,
+  },
+  {
+    nombre: "Ejemplo: suéter tejido",
+    categoria: "Ropa",
     precio: 900,
     ganas: 2,
     link: null,
     imagen: null,
-    emoji: "🪚",
+    emoji: "🧶",
+    notas: "Talla M, tonos neutros o vino.",
+    loTengo: false,
+  },
+  {
+    nombre: "Ejemplo: vela aromática",
+    categoria: "Casa",
+    precio: 350,
+    ganas: 1,
+    link: null,
+    imagen: null,
+    emoji: "🕯️",
     notas: "",
     loTengo: false,
   },
@@ -55,7 +78,18 @@ window.WISHLIST = [
     link: null,
     imagen: null,
     emoji: "☕",
-    notas: "Algo que te recuerde a mí 🙂",
+    notas: "",
     loTengo: true,
+  },
+  {
+    nombre: "Ejemplo: experiencia (cena, teatro, concierto)",
+    categoria: "Experiencias",
+    precio: null,
+    ganas: 3,
+    link: null,
+    imagen: null,
+    emoji: "🎭",
+    notas: "Compartir tiempo juntos siempre cuenta.",
+    loTengo: false,
   },
 ];

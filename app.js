@@ -12,64 +12,69 @@
     loTengo: !!it.loTengo,
   }));
 
-  const tints = ["var(--butter)", "var(--mint)", "var(--pink)", "#c9d3ff", "#ffc9a8"];
+  // Rangos de precio (MXN). Edita los cortes si quieres.
+  const RANGOS = [
+    { id: "todo", label: "Todos", min: 0, max: Infinity },
+    { id: "r1", label: "Hasta $500", min: 0, max: 500 },
+    { id: "r2", label: "$500 – $1,000", min: 500, max: 1000 },
+    { id: "r3", label: "$1,000 – $3,000", min: 1000, max: 3000 },
+    { id: "r4", label: "Más de $3,000", min: 3000, max: Infinity },
+  ];
+
+  const tints = ["#f1e1e1", "#efe4d6", "#e9dde4", "#f3e8dc", "#e6dad6"];
+  const ganasTxt = ["", "Estaría lindo", "Me encantaría", "Lo que más quiero"];
   const $ = (s) => document.querySelector(s);
   const money = (n) =>
-    n == null ? "—" : "$" + n.toLocaleString("es-MX", { maximumFractionDigits: 0 });
+    n == null ? "Precio variable" : "$" + n.toLocaleString("es-MX", { maximumFractionDigits: 0 });
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const hearts = (n) =>
-    `<span class="hearts" title="${["", "estaría padre", "lo quiero mucho", "¡lo quiero muchísimo!"][n]}">` +
-    "♥".repeat(n) + `<span class="off">${"♥".repeat(3 - n)}</span></span>`;
-  const ganasTxt = ["", "Estaría padre", "Lo quiero mucho", "Lo quiero muchísimo"];
+  const dots = (n) =>
+    `<span class="ganas" title="${ganasTxt[n]}">${[1, 2, 3].map((k) => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</span>`;
+  const inRange = (it, r) =>
+    r.id === "todo" || (it.precio != null && it.precio >= r.min && it.precio < r.max);
 
-  // --- state
-  const state = { cat: "Todo", q: "", sort: "ganas", hideGot: false, budget: Infinity };
-  const cats = ["Todo", ...new Set(items.map((i) => i.categoria))];
-  const maxPrice = Math.max(0, ...items.map((i) => i.precio || 0));
+  const state = { cat: "Todas", rango: "todo", q: "", sort: "ganas", hideGot: false };
 
   // --- stats
   const pending = items.filter((i) => !i.loTengo).length;
-  $("#stats").innerHTML =
-    `<span>${items.length} deseos</span>` +
-    `<span>${pending} pendientes</span>` +
-    `<span>${items.length - pending} cumplidos ✓</span>`;
+  const catsList = [...new Set(items.map((i) => i.categoria))];
+  $("#stats").innerHTML = [
+    [pending, "deseos"],
+    [catsList.length, catsList.length === 1 ? "categoría" : "categorías"],
+    [items.length - pending, "cumplidos"],
+  ].map(([n, l]) => `<div class="stat"><b>${n}</b><small>${l}</small></div>`).join("");
 
   // --- chips
-  $("#chips").innerHTML = cats
-    .map((c) => `<button class="chip${c === "Todo" ? " on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)
-    .join("");
-  $("#chips").addEventListener("click", (e) => {
-    const b = e.target.closest(".chip");
-    if (!b) return;
-    state.cat = b.dataset.cat;
-    document.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === b));
-    render();
-  });
+  function chipRow(el, values, key, current) {
+    el.innerHTML = values
+      .map(([v, label]) => `<button class="chip${v === current ? " on" : ""}" data-v="${esc(v)}">${esc(label)}</button>`)
+      .join("");
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest(".chip");
+      if (!b) return;
+      state[key] = b.dataset.v;
+      el.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === b));
+      render();
+    });
+  }
+  chipRow($("#chips"), [["Todas", "Todas"], ...catsList.map((c) => [c, c])], "cat", "Todas");
+  chipRow(
+    $("#prices"),
+    RANGOS.filter((r) => r.id === "todo" || items.some((it) => inRange(it, r))).map((r) => [r.id, r.label]),
+    "rango",
+    "todo"
+  );
 
   $("#q").addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
   $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
   $("#hideGot").addEventListener("change", (e) => { state.hideGot = e.target.checked; render(); });
 
-  // budget slider: 0–100 maps to 0–maxPrice, 100 = sin límite
-  const budgetEl = $("#budget");
-  if (maxPrice === 0) budgetEl.closest(".budget").hidden = true;
-  budgetEl.addEventListener("input", () => {
-    const v = +budgetEl.value;
-    if (v >= 100) { state.budget = Infinity; $("#budgetOut").textContent = "sin límite"; }
-    else {
-      const step = maxPrice > 2000 ? 100 : 50;
-      state.budget = Math.max(step, Math.round((v / 100) * maxPrice / step) * step);
-      $("#budgetOut").textContent = "hasta " + money(state.budget);
-    }
-    render();
-  });
-
   function visible() {
-    let list = items.filter((i) => {
-      if (state.cat !== "Todo" && i.categoria !== state.cat) return false;
+    const r = RANGOS.find((x) => x.id === state.rango);
+    const list = items.filter((i) => {
+      if (state.cat !== "Todas" && i.categoria !== state.cat) return false;
+      if (!inRange(i, r)) return false;
       if (state.hideGot && i.loTengo) return false;
-      if (state.budget !== Infinity && (i.precio == null || i.precio > state.budget)) return false;
       if (state.q && !(i.nombre + " " + i.categoria + " " + i.notas).toLowerCase().includes(state.q)) return false;
       return true;
     });
@@ -86,23 +91,24 @@
   function render() {
     const list = visible();
     $("#empty").hidden = list.length > 0;
+    $("#count").textContent = list.length === 1 ? "1 deseo" : `${list.length} deseos`;
     $("#board").innerHTML = list
       .map((it, idx) => {
-        const rot = ((it.id * 37) % 7) - 3; // estable por item
         const art = it.imagen
           ? `<img src="${esc(it.imagen)}" alt="" loading="lazy" />`
           : `<span>${esc(it.emoji)}</span>`;
+        const badge = it.loTengo
+          ? `<span class="badge">Ya lo tengo</span>`
+          : it.ganas === 3 ? `<span class="badge">Favorito</span>` : "";
         return `
-        <button class="tag${it.loTengo ? " got" : ""}" data-id="${it.id}"
-          style="--rot:${rot}deg; --tint:${tints[it.id % tints.length]}; --i:${idx}">
-          <span class="hole"></span>
-          ${it.loTengo ? `<span class="stamp">¡ya lo tengo!</span>` : ""}
-          ${!it.loTengo && it.ganas === 3 ? `<span class="top">★ top</span>` : ""}
+        <button class="card${it.loTengo ? " got" : ""}" data-id="${it.id}"
+          style="--tint:${tints[it.id % tints.length]}; --i:${idx}">
+          ${badge}
           <div class="art">${art}</div>
           <div class="info">
             <div class="cat">${esc(it.categoria)}</div>
             <div class="name">${esc(it.nombre)}</div>
-            <div class="meta"><span class="price">${money(it.precio)}</span>${hearts(it.ganas)}</div>
+            <div class="meta"><span class="price">${money(it.precio)}</span>${dots(it.ganas)}</div>
           </div>
         </button>`;
       })
@@ -121,32 +127,29 @@
         <div class="cat">${esc(it.categoria)}</div>
         <h2>${esc(it.nombre)}</h2>
         <div class="m-row">
-          <span><strong>Precio aprox:</strong> ${money(it.precio)}</span>
-          <span>${hearts(it.ganas)} ${ganasTxt[it.ganas]}</span>
+          <span>${money(it.precio)}</span>
+          <span class="muted">${dots(it.ganas)}&nbsp; ${ganasTxt[it.ganas]}</span>
         </div>
-        ${it.notas ? `<p class="m-notes">${esc(it.notas)}</p>` : ""}
-        ${it.loTengo ? `<p class="got-msg">Este ya me lo regalaron 💛 ¡gracias!</p>` : ""}
+        ${it.notas ? `<p class="m-notes">“${esc(it.notas)}”</p>` : ""}
+        ${it.loTengo ? `<p class="got-msg">Este ya me lo regalaron. ¡Gracias!</p>` : ""}
         <div class="m-actions">
-          ${it.link && !it.loTengo ? `<a class="btn" href="${esc(it.link)}" target="_blank" rel="noopener">ver dónde comprarlo ↗</a>` : ""}
-          <button class="btn ghost" data-copy="${it.id}">copiar link a este</button>
+          ${it.link && !it.loTengo ? `<a class="btn" href="${esc(it.link)}" target="_blank" rel="noopener">Ver dónde comprarlo</a>` : ""}
+          <button class="btn ghost" data-copy="${it.id}">Copiar link</button>
         </div>
       </div>`;
     modal.showModal();
     history.replaceState(null, "", "#item-" + it.id);
   }
-  function close() {
-    modal.close();
-  }
   modal.addEventListener("close", () => history.replaceState(null, "", location.pathname + location.search));
   $("#board").addEventListener("click", (e) => {
-    const t = e.target.closest(".tag");
+    const t = e.target.closest(".card");
     if (t) open(t.dataset.id);
   });
-  $("#close").addEventListener("click", close);
+  $("#close").addEventListener("click", () => modal.close());
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) close();
+    if (e.target === modal) modal.close();
     const c = e.target.closest("[data-copy]");
-    if (c) copy(location.origin + location.pathname + "#item-" + c.dataset.copy, "Link del regalo copiado ✦");
+    if (c) copy(location.origin + location.pathname + "#item-" + c.dataset.copy, "Link copiado");
   });
 
   // --- share
@@ -164,41 +167,38 @@
   $("#share").addEventListener("click", async () => {
     const url = location.origin + location.pathname;
     if (navigator.share) {
-      try { await navigator.share({ title: "La wishlist de Nani", url }); return; } catch {}
+      try { await navigator.share({ title: "Wishlist · Nani", url }); return; } catch {}
     }
-    copy(url, "Link copiado ✦");
+    copy(url, "Link copiado");
   });
 
-  // --- surprise pick
-  function confetti() {
-    const colors = ["#e2462c", "#2b45d4", "#ffd863", "#b9e3c6", "#f6b3c8"];
-    for (let i = 0; i < 60; i++) {
-      const c = document.createElement("div");
-      c.className = "confetti";
-      c.style.left = Math.random() * 100 + "vw";
-      c.style.background = colors[i % colors.length];
-      c.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
-      c.style.animationDuration = 1.6 + Math.random() * 1.6 + "s";
-      c.style.animationDelay = Math.random() * 0.3 + "s";
-      document.body.appendChild(c);
-      setTimeout(() => c.remove(), 3800);
+  // --- sorpréndeme
+  function petals() {
+    const colors = ["#6b1a2e", "#8c2a42", "#c48a96", "#c9a46a", "#f0c9d0"];
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement("div");
+      p.className = "petal";
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      p.style.animationDuration = 2.4 + Math.random() * 1.8 + "s";
+      p.style.animationDelay = Math.random() * 0.4 + "s";
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 4800);
     }
   }
   $("#surpriseBtn").addEventListener("click", () => {
     const pool = visible().filter((i) => !i.loTengo);
     if (!pool.length) return toast("No hay nada pendiente con estos filtros");
-    // más ganas = más probabilidad
-    const bag = pool.flatMap((i) => Array(i.ganas).fill(i));
+    const bag = pool.flatMap((i) => Array(i.ganas).fill(i)); // más ganas = más probable
     const pick = bag[Math.floor(Math.random() * bag.length)];
-    const el = document.querySelector(`.tag[data-id="${pick.id}"]`);
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-    confetti();
-    setTimeout(() => open(pick.id), 650);
+    document.querySelector(`.card[data-id="${pick.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    petals();
+    setTimeout(() => open(pick.id), 700);
   });
 
   render();
 
-  // deep link #item-3
   const m = location.hash.match(/^#item-(\d+)$/);
   if (m) setTimeout(() => open(m[1]), 300);
 })();

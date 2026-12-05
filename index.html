@@ -3,58 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>La wishlist de Nani</title>
-  <meta name="description" content="Por si algún día quieres regalarme algo ✦" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>" />
+  <title>Wishlist · Nani</title>
+  <meta name="description" content="Gracias por querer regalarme algo." />
+  <meta name="theme-color" content="#4a0f1f" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%234a0f1f'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23d9b77e' font-family='Georgia' font-style='italic'>N</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,800;1,9..144,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
-
   <header class="hero">
-    <p class="kicker">✦ lista de deseos · edición permanente ✦</p>
-    <h1>La wishlist<br /><em>de Nani</em></h1>
-    <p class="lede">Por si algún día te nace regalarme algo. Sin presión, con mucho cariño.</p>
-    <div class="stats" id="stats"></div>
+    <div class="hero-inner">
+      <p class="eyebrow">Wishlist · Nani Franco</p>
+      <h1>Gracias por querer<br /><em>regalarme algo</em></h1>
+      <span class="ornament" aria-hidden="true">✦</span>
+      <p class="lede">
+        Que pienses en mí ya es el mejor regalo. Aquí junté algunas cosas que me harían
+        muy feliz, por si te sirve de inspiración.
+      </p>
+      <div class="stats" id="stats"></div>
+    </div>
   </header>
 
   <section class="controls" aria-label="Filtros">
-    <div class="chips" id="chips"></div>
+    <div class="group">
+      <span class="label">Categoría</span>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="group">
+      <span class="label">Precio</span>
+      <div class="chips" id="prices"></div>
+    </div>
     <div class="row">
       <label class="search">
-        <span>⌕</span>
-        <input id="q" type="search" placeholder="buscar…" autocomplete="off" />
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar" autocomplete="off" />
       </label>
       <select id="sort" aria-label="Ordenar">
         <option value="ganas">Lo que más quiero</option>
-        <option value="barato">Precio ↑</option>
-        <option value="caro">Precio ↓</option>
-        <option value="nombre">A–Z</option>
+        <option value="barato">Precio: menor a mayor</option>
+        <option value="caro">Precio: mayor a menor</option>
+        <option value="nombre">Nombre</option>
       </select>
       <label class="toggle">
         <input type="checkbox" id="hideGot" />
-        <span>ocultar lo que ya tengo</span>
+        <span>Ocultar lo que ya tengo</span>
       </label>
-    </div>
-    <div class="budget">
-      <label for="budget">Tu presupuesto: <strong id="budgetOut">sin límite</strong></label>
-      <input type="range" id="budget" min="0" max="100" value="100" />
     </div>
   </section>
 
+  <p class="count" id="count"></p>
   <main class="board" id="board"></main>
-  <p class="empty" id="empty" hidden>Nada por aquí con esos filtros. Prueba con otros ✦</p>
+  <p class="empty" id="empty" hidden>No hay nada con esos filtros.</p>
 
   <section class="surprise">
-    <button id="surpriseBtn" class="big-btn">🎲 elige por mí</button>
+    <p>¿No sabes qué elegir?</p>
+    <button id="surpriseBtn" class="btn-outline">Sorpréndeme</button>
   </section>
 
   <footer>
-    <button id="share" class="share">copiar link de esta lista</button>
-    <p>hecho con amor (y un poquito de código) · Nani</p>
+    <span class="ornament" aria-hidden="true">✦</span>
+    <p class="thanks">Con cariño y gratitud,<br /><em>Nani</em></p>
+    <button id="share" class="link">Compartir esta lista</button>
   </footer>
 
   <dialog id="modal">
