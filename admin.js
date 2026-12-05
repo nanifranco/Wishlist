@@ -176,7 +176,6 @@
     return `
       <div class="tile row" data-id="${esc(r.id)}" tabindex="0" aria-label="Editar ${esc(r.nombre)}">
         ${art(r)}
-        ${r.ganas === 3 ? `<span class="t-fav" title="Lo que más quiero">★</span>` : ""}
         <button class="t-more" data-menu="item" aria-label="Más opciones">⋯</button>
         <div class="t-info">
           <div class="t-name">${esc(r.nombre)}</div>
@@ -574,7 +573,7 @@
       nombre: form.nombre.value.trim(),
       categoria: selCat,
       precio,
-      ganas: +form.querySelector("input[name=ganas]:checked").value,
+      ganas: editing?.ganas || 2,
       link: form.link.value.trim(),
       imagen: form.imagen.value.trim(),
       emoji: form.emoji.value.trim() || "🎁",
@@ -640,13 +639,12 @@
     const rg = rangoDe(v.precio);
     $("#previewCard").innerHTML = `
       <div class="card${v.recibido ? " got" : ""}" style="--tint:${tintOf(editing?.id || "nuevo")}">
-        ${v.ganas === 3 ? `<span class="badge">Favorito</span>` : ""}
         <div class="art">${img ? `<img src="${esc(img)}" alt="" />` : `<span>${esc(v.emoji)}</span>`}</div>
         <div class="info">
           <div class="cat">${esc(v.categoria || "Sin categoría")}</div>
           <div class="name">${esc(v.nombre || "Nombre del regalo")}</div>
           ${rg?.fun ? `<span class="price-tag">${esc(rg.label)}</span>` : ""}
-          <div class="meta"><span class="price">${money(v.precio)}</span>${dots(v.ganas)}</div>
+          <div class="meta"><span class="price">${money(v.precio)}</span></div>
         </div>
       </div>`;
     $("#rangoHelp").innerHTML = rg ? `Aparece en el filtro <b>${esc(rg.label)}</b>` : "Sin precio, solo aparece en “Todos”";
@@ -674,7 +672,6 @@
     if (r) {
       form.nombre.value = r.nombre || "";
       form.precio.value = priceOf(r) ?? "";
-      form.querySelector(`input[name=ganas][value="${r.ganas || 1}"]`).checked = true;
       form.link.value = r.link || "";
       form.imagen.value = r.imagen || "";
       form.emoji.value = r.emoji || "";

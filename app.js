@@ -151,13 +151,12 @@
     $("#board").innerHTML = list
       .map((it, n) => `
         <button class="card${introDone ? " no-intro" : ""}" data-id="${esc(it.id)}" style="--tint:${tintOf(it)}; --i:${n}">
-          ${it.ganas === 3 ? `<span class="badge">Favorito</span>` : ""}
           <div class="art">${artOf(it)}</div>
           <div class="info">
             <div class="cat">${esc(it.categoria)}</div>
             <div class="name">${esc(it.nombre)}</div>
             ${rangoDe(it)?.fun ? `<span class="price-tag">${esc(rangoDe(it).label)}</span>` : ""}
-            <div class="meta"><span class="price">${money(it.precio)}${it.cantidad > 1 ? ` <small class="qty-pub">× ${it.cantidad}</small>` : ""}</span>${dots(it.ganas)}</div>
+            <div class="meta"><span class="price">${money(it.precio)}${it.cantidad > 1 ? ` <small class="qty-pub">× ${it.cantidad}</small>` : ""}</span></div>
           </div>
         </button>`)
       .join("");
@@ -176,7 +175,6 @@
         <h2>${esc(it.nombre)}</h2>
         <div class="m-row">
           <span>${money(it.precio)}${rangoDe(it)?.fun ? ` <em class="muted">· ${esc(rangoDe(it).label)}</em>` : ""}</span>
-          <span class="muted">${dots(it.ganas)}&nbsp; ${ganasTxt[it.ganas]}</span>
         </div>
         ${it.cantidad > 1 ? `<p class="m-qty">Me gustaría tener <b>${it.cantidad}</b></p>` : ""}
         ${it.notas ? `<p class="m-notes">“${esc(it.notas)}”</p>` : ""}

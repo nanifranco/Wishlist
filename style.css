@@ -392,3 +392,24 @@ body:not(.ready) h1 em::after { animation-play-state: paused !important; }
   100% { opacity: 1; transform: none; }
 }
 @keyframes sway { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* ===== encabezado: mejor proporción ===== */
+.hero-inner { padding: 64px 22px 86px; }
+h1 { font-size: clamp(46px, 12vw, 64px); line-height: 1; }
+.hero-gif { width: min(72vw, 300px); margin: 30px auto 0; border-radius: 24px; }
+
+@media (min-width: 860px) {
+  .hero-inner {
+    max-width: 1120px; padding: 70px 48px 112px;
+    display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 64px;
+    text-align: left;
+  }
+  h1 { font-size: clamp(64px, 6.8vw, 108px); line-height: .98; letter-spacing: -.015em; }
+  h1 em { margin-top: .06em; }
+  .hero-gif { width: 100%; max-width: 380px; margin: 0; justify-self: center; border-radius: 30px; }
+}
+.br-d { display: none; }
+@media (max-width: 859px) { h1 { font-size: clamp(34px, 10.4vw, 64px); } }
+@media (min-width: 860px) { .br-d { display: inline; } h1 { font-size: clamp(64px, 7.4vw, 112px); } }
+h1 em { white-space: nowrap; }
+@media (min-width: 860px) { h1 { font-size: clamp(56px, 6.3vw, 98px); } }
