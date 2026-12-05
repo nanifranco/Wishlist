@@ -15,11 +15,11 @@
   // Rangos de precio (MXN). Cambia nombres o cortes si quieres.
   const RANGOS = [
     { id: "todo", label: "Todos", min: 0, max: Infinity },
-    { id: "r1", label: "Un detallito", hint: "hasta $500", min: 0, max: 500 },
-    { id: "r2", label: "Con cariño", hint: "$500 – $1,000", min: 500, max: 1000 },
-    { id: "r3", label: "Ay, qué lindo", hint: "$1,000 – $3,000", min: 1000, max: 3000 },
-    { id: "r4", label: "Te pasaste", hint: "$3,000 – $10,000", min: 3000, max: 10000 },
-    { id: "r5", label: "Soñar es gratis ✨", hint: "más de $10,000", min: 10000, max: Infinity },
+    { id: "r1", label: "Hasta $500", min: 0, max: 500 },
+    { id: "r2", label: "$500 – $1,000", min: 500, max: 1000 },
+    { id: "r3", label: "$1,000 – $3,000", min: 1000, max: 3000 },
+    { id: "r4", label: "$3,000 – $10,000", min: 3000, max: 10000 },
+    { id: "r5", label: "Soñar es gratis ✨", min: 10000, max: Infinity, fun: true },
   ];
   const rangoDe = (it) => RANGOS.find((r) => r.id !== "todo" && it.precio != null && it.precio >= r.min && it.precio < r.max);
 
@@ -63,7 +63,7 @@
   chipRow(
     $("#prices"),
     RANGOS.filter((r) => r.id === "todo" || items.some((it) => inRange(it, r)))
-      .map((r) => [r.id, r.hint ? `${r.label} · ${r.hint}` : r.label]),
+      .map((r) => [r.id, r.label]),
     "rango",
     "todo"
   );
@@ -107,12 +107,11 @@
         <button class="card${it.loTengo ? " got" : ""}" data-id="${it.id}"
           style="--tint:${tints[it.id % tints.length]}; --i:${idx}">
           ${badge}
-          <span class="num">Nº ${String(it.id + 1).padStart(2, "0")}</span>
           <div class="art">${art}</div>
           <div class="info">
             <div class="cat">${esc(it.categoria)}</div>
             <div class="name">${esc(it.nombre)}</div>
-            ${rangoDe(it) ? `<span class="price-tag">${esc(rangoDe(it).label)}</span>` : ""}
+            ${rangoDe(it)?.fun ? `<span class="price-tag">${esc(rangoDe(it).label)}</span>` : ""}
             <div class="meta"><span class="price">${money(it.precio)}</span>${dots(it.ganas)}</div>
           </div>
         </button>`;
@@ -132,7 +131,7 @@
         <div class="cat">${esc(it.categoria)}</div>
         <h2>${esc(it.nombre)}</h2>
         <div class="m-row">
-          <span>${money(it.precio)}${rangoDe(it) ? ` <em class="muted">· ${esc(rangoDe(it).label)}</em>` : ""}</span>
+          <span>${money(it.precio)}${rangoDe(it)?.fun ? ` <em class="muted">· ${esc(rangoDe(it).label)}</em>` : ""}</span>
           <span class="muted">${dots(it.ganas)}&nbsp; ${ganasTxt[it.ganas]}</span>
         </div>
         ${it.notas ? `<p class="m-notes">“${esc(it.notas)}”</p>` : ""}
@@ -179,7 +178,7 @@
 
   // --- sorpréndeme
   function petals() {
-    const colors = ["#6b1a2e", "#8c2a42", "#c48a96", "#c9a46a", "#f0c9d0"];
+    const colors = ["#5a0f1d", "#8a1f33", "#b23a52", "#d9b8be"];
     for (let i = 0; i < 40; i++) {
       const p = document.createElement("div");
       p.className = "petal";
@@ -203,37 +202,6 @@
   });
 
   render();
-
-  // --- brillitos del encabezado
-  const sp = $("#sparkles");
-  for (let i = 0; i < 22; i++) {
-    const d = document.createElement("i");
-    d.style.left = Math.random() * 100 + "%";
-    d.style.top = 15 + Math.random() * 75 + "%";
-    d.style.setProperty("--t", 3 + Math.random() * 4 + "s");
-    d.style.setProperty("--d", Math.random() * 5 + "s");
-    sp.appendChild(d);
-  }
-
-  // --- intro: telón que se abre (una vez por visita; clic para saltar)
-  const intro = $("#intro");
-  let seen = false;
-  try { seen = sessionStorage.getItem("wl-intro") === "1"; } catch {}
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function openCurtain() {
-    if (intro.classList.contains("open")) return;
-    intro.classList.add("open");
-    document.body.classList.add("ready");
-    try { sessionStorage.setItem("wl-intro", "1"); } catch {}
-    setTimeout(() => intro.classList.add("gone"), 1400);
-  }
-  if (seen || reduce) {
-    intro.classList.add("gone");
-    document.body.classList.add("ready");
-  } else {
-    intro.addEventListener("click", openCurtain);
-    setTimeout(openCurtain, 2300);
-  }
 
   const m = location.hash.match(/^#item-(\d+)$/);
   if (m) setTimeout(() => open(m[1]), 300);

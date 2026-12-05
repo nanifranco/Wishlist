@@ -1,14 +1,14 @@
 :root {
-  --wine: #4a0f1f;
-  --wine-2: #6b1a2e;
-  --wine-3: #8c2a42;
-  --rose: #c48a96;
-  --cream: #f7f1ea;
-  --ivory: #fffcf8;
-  --gold: #c9a46a;
-  --ink: #2a1419;
-  --muted: #84666c;
-  --line: #e6d8d0;
+  --wine: #5a0f1d;
+  --wine-2: #721627;
+  --wine-3: #8a1f33;
+  --rose: #d9b8be;
+  --cream: #f6f2ee;
+  --ivory: #ffffff;
+  --gold: #e9d9d6;
+  --ink: #1f1214;
+  --muted: #7d6a6d;
+  --line: #e7dcdb;
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "Jost", system-ui, sans-serif;
 }
@@ -23,15 +23,11 @@ body {
 
 /* ---------- hero ---------- */
 .hero {
-  background:
-    radial-gradient(ellipse at 50% 0%, #7a2238 0%, transparent 60%),
-    var(--wine);
+  background: var(--wine);
   color: var(--cream); text-align: center; position: relative; overflow: hidden;
 }
-.hero::after {
-  content: ""; position: absolute; inset: 18px; z-index: 1; border: 1px solid #c9a46a55; pointer-events: none;
-}
-.hero-inner { max-width: 760px; margin: 0 auto; padding: 96px 28px 80px; position: relative; z-index: 1; }
+
+.hero-inner { max-width: 760px; margin: 0 auto; padding: 100px 28px 90px; position: relative; z-index: 1; }
 .eyebrow {
   font-size: 11px; letter-spacing: .35em; text-transform: uppercase; color: var(--gold); margin: 0 0 28px;
   animation: rise .9s ease both;
@@ -41,7 +37,7 @@ h1 {
   line-height: 1.02; margin: 0; letter-spacing: -.01em;
   animation: rise .9s .1s ease both;
 }
-h1 em { font-style: italic; color: #f0c9d0; }
+h1 em { font-style: italic; color: #fff; }
 .ornament { display: block; color: var(--gold); font-size: 14px; margin: 28px 0; letter-spacing: .5em; }
 .hero .ornament { animation: rise .9s .2s ease both; }
 .lede {
@@ -49,12 +45,12 @@ h1 em { font-style: italic; color: #f0c9d0; }
   animation: rise .9s .3s ease both;
 }
 .stats {
-  display: flex; justify-content: center; gap: 36px; margin-top: 44px; flex-wrap: wrap;
+  display: flex; justify-content: center; gap: 36px; margin-top: 48px; flex-wrap: wrap;
   animation: rise .9s .4s ease both;
 }
 .stat { display: flex; flex-direction: column; align-items: center; }
 .stat b { font-family: var(--serif); font-weight: 500; font-size: 34px; line-height: 1; color: var(--ivory); }
-.stat small { font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: var(--rose); margin-top: 6px; }
+.stat small { font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: #e3c7cc; margin-top: 6px; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
 /* ---------- controls ---------- */
@@ -212,7 +208,6 @@ footer { text-align: center; padding: 30px 20px 70px; }
 
 @media (max-width: 600px) {
   .hero-inner { padding: 72px 24px 70px; }
-  .hero::after { inset: 10px; }
   .stats { gap: 24px; }
   .controls { padding: 20px; }
   .group { flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; }
@@ -233,102 +228,6 @@ footer { text-align: center; padding: 30px 20px 70px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* =========================================================
-   Intro: telón vino + monograma dorado
-   ========================================================= */
-#intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; cursor: pointer; }
-#intro.gone { display: none; }
-.curtain {
-  position: absolute; top: 0; bottom: 0; width: 50.5%;
-  background:
-    repeating-linear-gradient(90deg, #0000 0 26px, #00000022 26px 30px, #ffffff08 30px 34px, #0000 34px 60px),
-    radial-gradient(ellipse at 50% 30%, #7a2238, var(--wine) 70%);
-  transition: transform 1.3s cubic-bezier(.7,0,.2,1);
-}
-.c-left { left: 0; box-shadow: inset -30px 0 40px -20px #0006; }
-.c-right { right: 0; box-shadow: inset 30px 0 40px -20px #0006; }
-#intro.open .c-left { transform: translateX(-102%); }
-#intro.open .c-right { transform: translateX(102%); }
-.intro-center { position: relative; z-index: 2; text-align: center; transition: opacity .5s ease, transform .8s ease; }
-#intro.open .intro-center { opacity: 0; transform: scale(.92); }
-.seal { width: 120px; height: 120px; display: block; margin: 0 auto; }
-.seal .ring {
-  fill: none; stroke: var(--gold); stroke-width: 1.2;
-  stroke-dasharray: 340; stroke-dashoffset: 340;
-  animation: draw 1.4s .2s cubic-bezier(.6,0,.3,1) forwards;
-  transform-origin: center; transform: rotate(-90deg);
-}
-.seal .ring.inner { stroke-dasharray: 290; stroke-dashoffset: 290; stroke-width: .6; animation-delay: .5s; }
-.seal text {
-  font-family: var(--serif); font-style: italic; font-size: 56px; fill: var(--gold);
-  opacity: 0; animation: inkIn 1s .9s ease forwards;
-}
-.intro-txt {
-  font-family: var(--serif); font-style: italic; font-size: 20px; color: #ead8d9; margin: 22px 0 0;
-  opacity: 0; letter-spacing: .03em; animation: inkIn 1s 1.2s ease forwards;
-}
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes inkIn { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } to { opacity: 1; filter: blur(0); transform: none; } }
-
-/* el resto espera a que se abra el telón */
-body:not(.ready) .hero-inner > *,
-body:not(.ready) .card { animation-play-state: paused; }
-body:not(.ready) { overflow: hidden; }
-
-/* =========================================================
-   Detalles de diseño
-   ========================================================= */
-.pattern {
-  position: absolute; inset: 0; opacity: .07; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4 L52 28 L28 52 L4 28Z' fill='none' stroke='%23c9a46a' stroke-width='.8'/%3E%3Ccircle cx='28' cy='28' r='2' fill='%23c9a46a'/%3E%3C/svg%3E");
-  mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
-}
-.corner { position: absolute; width: 34px; height: 34px; border-color: var(--gold); border-style: solid; z-index: 1; opacity: .8; }
-.corner.tl { top: 26px; left: 26px; border-width: 1px 0 0 1px; }
-.corner.tr { top: 26px; right: 26px; border-width: 1px 1px 0 0; }
-.corner.bl { bottom: 26px; left: 26px; border-width: 0 0 1px 1px; }
-.corner.br { bottom: 26px; right: 26px; border-width: 0 1px 1px 0; }
-.sparkles { position: absolute; inset: 0; pointer-events: none; }
-.sparkles i {
-  position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--gold);
-  box-shadow: 0 0 6px 1px #c9a46a99; opacity: 0;
-  animation: twinkle var(--t) var(--d) ease-in-out infinite;
-}
-@keyframes twinkle {
-  0%, 100% { opacity: 0; transform: translateY(0) scale(.6); }
-  50% { opacity: .9; transform: translateY(-14px) scale(1); }
-}
-h1 em {
-  background: linear-gradient(100deg, #f0c9d0 0%, #f0c9d0 40%, #fff4e6 50%, #f0c9d0 60%, #f0c9d0 100%);
-  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: shine 5s 3.2s ease-in-out infinite;
-}
-@keyframes shine { 0% { background-position: 100% 0; } 40%, 100% { background-position: -50% 0; } }
-
-.divider {
-  max-width: 1120px; margin: 56px auto 0; padding: 0 20px;
-  display: flex; align-items: center; gap: 18px; color: var(--wine-3);
-}
-.divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-.divider em { font-family: var(--serif); font-size: 24px; letter-spacing: .04em; }
-.count { margin-top: 10px; text-align: center; font-size: 16px; }
-
-/* tarjetas: número, marco dorado interior al pasar */
-.card::after {
-  content: ""; position: absolute; inset: 7px; border: 1px solid var(--gold);
-  opacity: 0; transform: scale(.98); transition: opacity .35s ease, transform .35s ease; pointer-events: none; z-index: 3;
-}
-.card:hover::after, .card:focus-visible::after { opacity: .9; transform: none; }
-.num {
-  position: absolute; top: 12px; right: 14px; z-index: 2;
-  font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--wine-3); opacity: .75;
-}
-.art span { transition: transform .5s cubic-bezier(.2,1.4,.4,1); display: inline-block; }
-.card:hover .art span { transform: scale(1.12) rotate(-4deg); }
-.price-tag { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); display: block; margin-top: -8px; margin-bottom: 12px; }
-
-@media (max-width: 600px) {
-  .corner { display: none; }
-  .seal { width: 96px; height: 96px; }
-}
+.price-tag { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--wine-3); display: block; margin: -8px 0 12px; }
+.surprise { padding-top: 50px; }
+footer { padding-top: 10px; }
