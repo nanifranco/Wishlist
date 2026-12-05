@@ -1,0 +1,108 @@
+{
+  "categorias": [
+    "Tecnología",
+    "Libros",
+    "Belleza",
+    "Ropa",
+    "Casa",
+    "Experiencias"
+  ],
+  "regalos": [
+    {
+      "id": "r1",
+      "nombre": "Ejemplo: audífonos inalámbricos",
+      "categoria": "Tecnología",
+      "precio": 2500,
+      "ganas": 3,
+      "link": "",
+      "imagen": "",
+      "emoji": "🎧",
+      "notas": "En negro o blanco, cualquiera.",
+      "recibido": false
+    },
+    {
+      "id": "r2",
+      "nombre": "Ejemplo: libro de dirección de arte",
+      "categoria": "Libros",
+      "precio": 650,
+      "ganas": 2,
+      "link": "",
+      "imagen": "",
+      "emoji": "📖",
+      "notas": "",
+      "recibido": false
+    },
+    {
+      "id": "r3",
+      "nombre": "Ejemplo: perfume",
+      "categoria": "Belleza",
+      "precio": 1800,
+      "ganas": 3,
+      "link": "",
+      "imagen": "",
+      "emoji": "🌹",
+      "notas": "Presentación de 50 ml está perfecta.",
+      "recibido": false
+    },
+    {
+      "id": "r4",
+      "nombre": "Ejemplo: suéter tejido",
+      "categoria": "Ropa",
+      "precio": 900,
+      "ganas": 2,
+      "link": "",
+      "imagen": "",
+      "emoji": "🧶",
+      "notas": "Talla M, tonos neutros o vino.",
+      "recibido": false
+    },
+    {
+      "id": "r5",
+      "nombre": "Ejemplo: vela aromática",
+      "categoria": "Casa",
+      "precio": 350,
+      "ganas": 1,
+      "link": "",
+      "imagen": "",
+      "emoji": "🕯️",
+      "notas": "",
+      "recibido": false
+    },
+    {
+      "id": "r6",
+      "nombre": "Ejemplo: taza bonita",
+      "categoria": "Casa",
+      "precio": 250,
+      "ganas": 1,
+      "link": "",
+      "imagen": "",
+      "emoji": "☕",
+      "notas": "",
+      "recibido": true
+    },
+    {
+      "id": "r7",
+      "nombre": "Ejemplo: experiencia (cena, teatro, concierto)",
+      "categoria": "Experiencias",
+      "precio": null,
+      "ganas": 3,
+      "link": "",
+      "imagen": "",
+      "emoji": "🎭",
+      "notas": "Compartir tiempo juntos siempre cuenta.",
+      "recibido": false
+    },
+    {
+      "id": "r8",
+      "nombre": "Ejemplo: viaje a Japón",
+      "categoria": "Experiencias",
+      "precio": 60000,
+      "ganas": 3,
+      "link": "",
+      "imagen": "",
+      "emoji": "🗻",
+      "notas": "No pasa nada si no, pero ¿y si sí?",
+      "recibido": false
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   <title>Wishlist · Nani</title>
   <meta name="description" content="Gracias por querer regalarme algo." />
   <meta name="theme-color" content="#5a0f1d" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%234a0f1f'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23d9b77e' font-family='Georgia' font-style='italic'>N</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%235a0f1d'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23ffffff' font-family='Georgia' font-style='italic'>N</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -35,19 +35,15 @@
         <input id="q" type="search" placeholder="Buscar" autocomplete="off" />
       </label>
       <select id="sort" aria-label="Ordenar">
-        <option value="ganas">Lo que más quiero</option>
+        <option value="lista">Ordenar</option>
         <option value="barato">Precio: menor a mayor</option>
         <option value="caro">Precio: mayor a menor</option>
         <option value="nombre">Nombre</option>
       </select>
-      <label class="toggle">
-        <input type="checkbox" id="hideGot" />
-        <span>Ocultar lo que ya tengo</span>
-      </label>
     </div>
   </section>
 
-  <p class="count" id="count"></p>
+  <p class="count" id="count">Cargando…</p>
   <main class="board" id="board"></main>
   <p class="empty" id="empty" hidden>No hay nada con esos filtros.</p>
 
@@ -66,7 +62,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="items.js"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

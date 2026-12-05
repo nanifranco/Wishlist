@@ -1,18 +1,30 @@
-(() => {
-  const items = (window.WISHLIST || []).map((it, i) => ({
-    id: i,
-    nombre: it.nombre || "Sin nombre",
-    categoria: it.categoria || "Otros",
-    precio: typeof it.precio === "number" ? it.precio : null,
-    ganas: Math.min(3, Math.max(1, it.ganas || 1)),
-    link: it.link || null,
-    imagen: it.imagen || null,
-    emoji: it.emoji || "🎁",
-    notas: it.notas || "",
-    loTengo: !!it.loTengo,
-  }));
+(async () => {
+  const $ = (s) => document.querySelector(s);
 
-  // Rangos de precio (MXN). Cambia nombres o cortes si quieres.
+  let data;
+  try {
+    data = await window.loadWishlist();
+  } catch {
+    $("#count").textContent = "No se pudo cargar la lista. Intenta de nuevo en un momento.";
+    return;
+  }
+
+  // Lo que ya recibí NO se muestra aquí: solo en el panel.
+  const items = (data.regalos || [])
+    .filter((it) => !it.recibido)
+    .map((it, i) => ({
+      id: it.id || "i" + i,
+      idx: i,
+      nombre: it.nombre || "Sin nombre",
+      categoria: it.categoria || "Otros",
+      precio: typeof it.precio === "number" ? it.precio : null,
+      ganas: Math.min(3, Math.max(1, it.ganas || 1)),
+      link: it.link || null,
+      imagen: it.imagen || null,
+      emoji: it.emoji || "🎁",
+      notas: it.notas || "",
+    }));
+
   const RANGOS = [
     { id: "todo", label: "Todos", min: 0, max: Infinity },
     { id: "r1", label: "Hasta $500", min: 0, max: 500 },
@@ -21,32 +33,37 @@
     { id: "r4", label: "$3,000 – $10,000", min: 3000, max: 10000 },
     { id: "r5", label: "Soñar es gratis ✨", min: 10000, max: Infinity, fun: true },
   ];
-  const rangoDe = (it) => RANGOS.find((r) => r.id !== "todo" && it.precio != null && it.precio >= r.min && it.precio < r.max);
+  const rangoDe = (it) =>
+    RANGOS.find((r) => r.id !== "todo" && it.precio != null && it.precio >= r.min && it.precio < r.max);
+  const inRange = (it, r) =>
+    r.id === "todo" || (it.precio != null && it.precio >= r.min && it.precio < r.max);
 
   const tints = ["#f1e1e1", "#efe4d6", "#e9dde4", "#f3e8dc", "#e6dad6"];
   const ganasTxt = ["", "Estaría lindo", "Me encantaría", "Lo que más quiero"];
-  const $ = (s) => document.querySelector(s);
   const money = (n) =>
     n == null ? "Precio variable" : "$" + n.toLocaleString("es-MX", { maximumFractionDigits: 0 });
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
   const dots = (n) =>
     `<span class="ganas" title="${ganasTxt[n]}">${[1, 2, 3].map((k) => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</span>`;
-  const inRange = (it, r) =>
-    r.id === "todo" || (it.precio != null && it.precio >= r.min && it.precio < r.max);
+  const tintOf = (it) => tints[it.idx % tints.length];
+  const artOf = (it) =>
+    safeUrl(it.imagen) ? `<img src="${esc(it.imagen)}" alt="" loading="lazy" />` : `<span>${esc(it.emoji)}</span>`;
 
-  const state = { cat: "Todas", rango: "todo", q: "", sort: "ganas", hideGot: false };
+  const state = { cat: "Todas", rango: "todo", q: "", sort: "lista" };
 
-  // --- stats
-  const pending = items.filter((i) => !i.loTengo).length;
-  const catsList = [...new Set(items.map((i) => i.categoria))];
+  // categorías en el orden del panel, solo las que tienen algo
+  const orden = data.categorias || [];
+  const catsList = [...new Set(items.map((i) => i.categoria))].sort(
+    (a, b) => (orden.indexOf(a) + 1 || 999) - (orden.indexOf(b) + 1 || 999)
+  );
+
   $("#stats").innerHTML = [
-    [pending, "deseos"],
+    [items.length, items.length === 1 ? "deseo" : "deseos"],
     [catsList.length, catsList.length === 1 ? "categoría" : "categorías"],
-    [items.length - pending, "cumplidos"],
   ].map(([n, l]) => `<div class="stat"><b>${n}</b><small>${l}</small></div>`).join("");
 
-  // --- chips
   function chipRow(el, values, key, current) {
     el.innerHTML = values
       .map(([v, label]) => `<button class="chip${v === current ? " on" : ""}" data-v="${esc(v)}">${esc(label)}</button>`)
@@ -62,30 +79,27 @@
   chipRow($("#chips"), [["Todas", "Todas"], ...catsList.map((c) => [c, c])], "cat", "Todas");
   chipRow(
     $("#prices"),
-    RANGOS.filter((r) => r.id === "todo" || items.some((it) => inRange(it, r)))
-      .map((r) => [r.id, r.label]),
+    RANGOS.filter((r) => r.id === "todo" || items.some((it) => inRange(it, r))).map((r) => [r.id, r.label]),
     "rango",
     "todo"
   );
 
   $("#q").addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
   $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
-  $("#hideGot").addEventListener("change", (e) => { state.hideGot = e.target.checked; render(); });
 
   function visible() {
     const r = RANGOS.find((x) => x.id === state.rango);
     const list = items.filter((i) => {
       if (state.cat !== "Todas" && i.categoria !== state.cat) return false;
       if (!inRange(i, r)) return false;
-      if (state.hideGot && i.loTengo) return false;
       if (state.q && !(i.nombre + " " + i.categoria + " " + i.notas).toLowerCase().includes(state.q)) return false;
       return true;
     });
     const p = (x) => (x.precio == null ? Infinity : x.precio);
     const sorters = {
-      ganas: (a, b) => a.loTengo - b.loTengo || b.ganas - a.ganas || p(a) - p(b),
-      barato: (a, b) => a.loTengo - b.loTengo || p(a) - p(b),
-      caro: (a, b) => a.loTengo - b.loTengo || (b.precio ?? -1) - (a.precio ?? -1),
+      lista: (a, b) => a.idx - b.idx,
+      barato: (a, b) => p(a) - p(b),
+      caro: (a, b) => (b.precio ?? -1) - (a.precio ?? -1),
       nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
     };
     return list.sort(sorters[state.sort]);
@@ -96,37 +110,28 @@
     $("#empty").hidden = list.length > 0;
     $("#count").textContent = list.length === 1 ? "1 deseo" : `${list.length} deseos`;
     $("#board").innerHTML = list
-      .map((it, idx) => {
-        const art = it.imagen
-          ? `<img src="${esc(it.imagen)}" alt="" loading="lazy" />`
-          : `<span>${esc(it.emoji)}</span>`;
-        const badge = it.loTengo
-          ? `<span class="badge">Ya lo tengo</span>`
-          : it.ganas === 3 ? `<span class="badge">Favorito</span>` : "";
-        return `
-        <button class="card${it.loTengo ? " got" : ""}" data-id="${it.id}"
-          style="--tint:${tints[it.id % tints.length]}; --i:${idx}">
-          ${badge}
-          <div class="art">${art}</div>
+      .map((it, n) => `
+        <button class="card" data-id="${esc(it.id)}" style="--tint:${tintOf(it)}; --i:${n}">
+          ${it.ganas === 3 ? `<span class="badge">Favorito</span>` : ""}
+          <div class="art">${artOf(it)}</div>
           <div class="info">
             <div class="cat">${esc(it.categoria)}</div>
             <div class="name">${esc(it.nombre)}</div>
             ${rangoDe(it)?.fun ? `<span class="price-tag">${esc(rangoDe(it).label)}</span>` : ""}
             <div class="meta"><span class="price">${money(it.precio)}</span>${dots(it.ganas)}</div>
           </div>
-        </button>`;
-      })
+        </button>`)
       .join("");
   }
 
-  // --- modal
+  // --- detalle
   const modal = $("#modal");
   function open(id) {
-    const it = items.find((x) => x.id === +id);
+    const it = items.find((x) => x.id === id);
     if (!it) return;
-    const art = it.imagen ? `<img src="${esc(it.imagen)}" alt="" />` : esc(it.emoji);
+    const link = safeUrl(it.link);
     $("#modalBody").innerHTML = `
-      <div class="m-art" style="background:${tints[it.id % tints.length]}">${art}</div>
+      <div class="m-art" style="background:${tintOf(it)}">${artOf(it)}</div>
       <div class="m-body">
         <div class="cat">${esc(it.categoria)}</div>
         <h2>${esc(it.nombre)}</h2>
@@ -135,14 +140,13 @@
           <span class="muted">${dots(it.ganas)}&nbsp; ${ganasTxt[it.ganas]}</span>
         </div>
         ${it.notas ? `<p class="m-notes">“${esc(it.notas)}”</p>` : ""}
-        ${it.loTengo ? `<p class="got-msg">Este ya me lo regalaron. ¡Gracias!</p>` : ""}
         <div class="m-actions">
-          ${it.link && !it.loTengo ? `<a class="btn" href="${esc(it.link)}" target="_blank" rel="noopener">Ver dónde comprarlo</a>` : ""}
-          <button class="btn ghost" data-copy="${it.id}">Copiar link</button>
+          ${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Ver dónde comprarlo</a>` : ""}
+          <button class="btn ghost" data-copy="${esc(it.id)}">Copiar link</button>
         </div>
       </div>`;
     modal.showModal();
-    history.replaceState(null, "", "#item-" + it.id);
+    history.replaceState(null, "", "#" + encodeURIComponent(it.id));
   }
   modal.addEventListener("close", () => history.replaceState(null, "", location.pathname + location.search));
   $("#board").addEventListener("click", (e) => {
@@ -153,10 +157,10 @@
   modal.addEventListener("click", (e) => {
     if (e.target === modal) modal.close();
     const c = e.target.closest("[data-copy]");
-    if (c) copy(location.origin + location.pathname + "#item-" + c.dataset.copy, "Link copiado");
+    if (c) copy(location.origin + location.pathname + "#" + encodeURIComponent(c.dataset.copy), "Link copiado");
   });
 
-  // --- share
+  // --- compartir
   function toast(msg) {
     const t = $("#toast");
     t.textContent = msg;
@@ -184,7 +188,7 @@
       p.className = "petal";
       p.style.left = Math.random() * 100 + "vw";
       p.style.background = colors[i % colors.length];
-      p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--dx", Math.random() * 160 - 80 + "px");
       p.style.animationDuration = 2.4 + Math.random() * 1.8 + "s";
       p.style.animationDelay = Math.random() * 0.4 + "s";
       document.body.appendChild(p);
@@ -192,17 +196,16 @@
     }
   }
   $("#surpriseBtn").addEventListener("click", () => {
-    const pool = visible().filter((i) => !i.loTengo);
-    if (!pool.length) return toast("No hay nada pendiente con estos filtros");
-    const bag = pool.flatMap((i) => Array(i.ganas).fill(i)); // más ganas = más probable
+    const pool = visible();
+    if (!pool.length) return toast("No hay nada con estos filtros");
+    const bag = pool.flatMap((i) => Array(i.ganas).fill(i));
     const pick = bag[Math.floor(Math.random() * bag.length)];
-    document.querySelector(`.card[data-id="${pick.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.querySelector(`.card[data-id="${CSS.escape(pick.id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     petals();
     setTimeout(() => open(pick.id), 700);
   });
 
   render();
-
-  const m = location.hash.match(/^#item-(\d+)$/);
-  if (m) setTimeout(() => open(m[1]), 300);
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h) setTimeout(() => open(h), 300);
 })();
