@@ -54,6 +54,7 @@
   const artOf = (it) =>
     safeUrl(it.imagen) ? `<img src="${esc(it.imagen)}" alt="" loading="lazy" />` : `<span>${esc(it.emoji)}</span>`;
 
+  let introDone = false;
   const state = { cat: "Todas", rango: "todo", q: "", sort: "lista" };
 
   // categorías en el orden del panel, solo las que tienen algo
@@ -110,7 +111,7 @@
     $("#count").textContent = list.length === 1 ? "1 deseo" : `${list.length} deseos`;
     $("#board").innerHTML = list
       .map((it, n) => `
-        <button class="card" data-id="${esc(it.id)}" style="--tint:${tintOf(it)}; --i:${n}">
+        <button class="card${introDone ? " no-intro" : ""}" data-id="${esc(it.id)}" style="--tint:${tintOf(it)}; --i:${n}">
           ${it.ganas === 3 ? `<span class="badge">Favorito</span>` : ""}
           <div class="art">${artOf(it)}</div>
           <div class="info">
@@ -182,6 +183,7 @@
   });
 
   render();
+  setTimeout(() => { introDone = true; }, 100);
   const h = decodeURIComponent(location.hash.slice(1));
   if (h) setTimeout(() => open(h), 300);
 })();
