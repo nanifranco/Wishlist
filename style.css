@@ -235,3 +235,11 @@ footer { padding-top: 10px; }
 .qty-pub { font-size: 11px; color: var(--wine-3); margin-left: 4px; }
 .m-qty { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
 .m-qty b { color: var(--wine); }
+
+.hero-gif {
+  margin: 40px auto 0; width: 200px; padding: 8px; background: var(--ivory);
+  box-shadow: 0 24px 50px -24px #000c; transform: rotate(-2deg);
+  animation: rise .9s .4s ease both;
+}
+.hero-gif img { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) { .hero-gif { width: 160px; margin-top: 30px; } }

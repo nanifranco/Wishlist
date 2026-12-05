@@ -62,10 +62,6 @@
     (a, b) => (orden.indexOf(a) + 1 || 999) - (orden.indexOf(b) + 1 || 999)
   );
 
-  $("#stats").innerHTML = [
-    [items.length, items.length === 1 ? "deseo" : "deseos"],
-    [catsList.length, catsList.length === 1 ? "categoría" : "categorías"],
-  ].map(([n, l]) => `<div class="stat"><b>${n}</b><small>${l}</small></div>`).join("");
 
   function chipRow(el, values, key, current) {
     el.innerHTML = values
