@@ -380,3 +380,15 @@ body:not(.ready) h1 em::after { animation-play-state: paused !important; }
 
 .hero-gif { width: clamp(220px, 24vw, 310px); padding: 10px 10px 34px; margin-top: 44px; }
 @media (max-width: 600px) { .hero-gif { width: 62vw; margin-top: 32px; padding: 8px 8px 26px; } }
+
+/* ===== GIFs sin marco blanco ===== */
+.ld-frame { background: none; padding: 0; border-radius: 32px; overflow: hidden; box-shadow: 0 40px 80px -30px #000c; }
+.ld-frame img { border-radius: 0; }
+.hero-gif { background: none; padding: 0; border-radius: 26px; overflow: hidden; box-shadow: 0 40px 70px -28px #000d; }
+@media (max-width: 600px) { .hero-gif { padding: 0; border-radius: 22px; } }
+@keyframes photoDrop {
+  0% { opacity: 0; transform: translateY(-50px) scale(1.06); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes sway { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
