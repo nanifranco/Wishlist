@@ -231,3 +231,7 @@ footer { text-align: center; padding: 30px 20px 70px; }
 .price-tag { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--wine-3); display: block; margin: -8px 0 12px; }
 .surprise { padding-top: 50px; }
 footer { padding-top: 10px; }
+
+.qty-pub { font-size: 11px; color: var(--wine-3); margin-left: 4px; }
+.m-qty { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+.m-qty b { color: var(--wine); }

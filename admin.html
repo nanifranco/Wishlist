@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Mi panel · Wishlist</title>
   <meta name="theme-color" content="#5a0f1d" />
@@ -15,27 +15,28 @@
 </head>
 <body class="admin">
 
-  <!-- Conectar (solo la primera vez en cada dispositivo) -->
+  <!-- ============ Conectar (una vez por dispositivo) ============ -->
   <section id="setup" class="setup" hidden>
     <div class="setup-card">
+      <p class="a-kicker dark">Solo para ti</p>
       <h1>Mi panel</h1>
-      <p>Para guardar cambios, este panel necesita una llave de GitHub. Solo se pide una vez en cada dispositivo y se queda guardada ahí.</p>
-      <ol>
-        <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → crear token</a>.</li>
-        <li>Ponle un nombre (ej. <em>wishlist</em>) y la expiración que quieras.</li>
-        <li>En <b>Repository access</b> elige <b>Only select repositories</b> → <b>Wishlist</b>.</li>
-        <li>En <b>Permissions → Repository permissions → Contents</b> elige <b>Read and write</b>.</li>
-        <li>Crea el token, cópialo y pégalo aquí:</li>
+      <p>Para guardar cambios, el panel necesita una llave de GitHub. Se pide <b>una sola vez</b> en cada dispositivo.</p>
+      <ol class="steps">
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Abre esta página de GitHub ↗</a></li>
+        <li>Ponle de nombre <em>wishlist</em> y elige cuándo expira.</li>
+        <li><b>Repository access</b> → <b>Only select repositories</b> → <b>Wishlist</b>.</li>
+        <li><b>Permissions</b> → <b>Contents</b> → <b>Read and write</b>.</li>
+        <li>Dale a <b>Generate token</b>, cópialo y pégalo aquí:</li>
       </ol>
       <form id="setupForm">
-        <input id="tokenInput" type="password" placeholder="github_pat_…" autocomplete="off" required />
-        <button class="btn" type="submit">Conectar</button>
+        <input id="tokenInput" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required />
+        <button class="btn" type="submit" id="setupBtn">Conectar</button>
       </form>
-      <p class="err" id="setupErr" hidden></p>
+      <p class="err" id="setupErr" role="alert" hidden></p>
     </div>
   </section>
 
-  <!-- Panel -->
+  <!-- ============ Panel ============ -->
   <div id="app" hidden>
     <header class="a-head">
       <div class="a-head-inner">
@@ -44,92 +45,203 @@
           <h1>Mi panel</h1>
         </div>
         <div class="a-head-actions">
-          <span class="status" id="status"></span>
-          <a class="btn ghost light" href="./" target="_blank" rel="noopener">Ver página pública ↗</a>
+          <span class="status" id="status" role="status" aria-live="polite"></span>
+          <button class="hbtn" id="copyLink" title="Copiar el link que mandas">Copiar link</button>
+          <a class="hbtn" href="./" target="_blank" rel="noopener" title="Abrir la página como la ven los demás">Ver como invitado ↗</a>
         </div>
       </div>
-      <nav class="tabs" id="tabs">
-        <button data-tab="pendientes" class="on">Por regalar <span id="nPend"></span></button>
-        <button data-tab="recibidos">Ya recibí <span id="nRec"></span></button>
-        <button data-tab="categorias">Categorías <span id="nCat"></span></button>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="lista" aria-selected="true">Mi lista <span id="nPend"></span></button>
+        <button role="tab" data-tab="recibidos" aria-selected="false">Ya recibí <span id="nRec"></span></button>
       </nav>
     </header>
 
+    <div class="toolbar" id="toolbar">
+      <div class="toolbar-inner">
+        <label class="a-search">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6"/></svg>
+          <input id="search" type="search" placeholder="Buscar regalo…" autocomplete="off" />
+          <kbd>/</kbd>
+        </label>
+        <button class="btn ghost sm" id="addCatTop">+ Categoría</button>
+        <button class="btn sm" id="addItemTop">+ Regalo <kbd class="light">N</kbd></button>
+      </div>
+    </div>
+
     <main class="a-main">
-      <section id="tab-pendientes" class="tab">
-        <div class="a-bar">
-          <button class="btn" id="addBtn">+ Nuevo regalo</button>
-          <select id="aCat" aria-label="Filtrar por categoría"></select>
+      <!-- Mi lista -->
+      <section id="view-lista">
+        <div class="banner" id="exBanner" hidden>
+          <div>
+            <b>Estos son regalos de ejemplo.</b>
+            <span>Bórralos cuando empieces a poner los tuyos.</span>
+          </div>
+          <button class="btn ghost sm" id="clearExamples">Borrar ejemplos</button>
         </div>
-        <div class="list" id="listPend"></div>
+        <div id="sections"></div>
+        <div class="no-results" id="noResults" hidden></div>
+        <div class="new-cat" id="newCatBox">
+          <button class="new-cat-btn" id="newCatBtn">
+            <span class="plus">+</span>
+            <span><b>Nueva categoría</b><small>Ej. Ropa, Libros, Experiencias…</small></span>
+          </button>
+          <form class="new-cat-form" id="newCatForm" hidden>
+            <input id="newCatInput" placeholder="Nombre de la categoría" maxlength="40" />
+            <button class="btn sm" type="submit">Crear</button>
+            <button class="btn ghost sm" type="button" id="newCatCancel">Cancelar</button>
+          </form>
+        </div>
       </section>
 
-      <section id="tab-recibidos" class="tab" hidden>
-        <p class="hint">Estos ya no aparecen en la página pública.</p>
-        <div class="list" id="listRec"></div>
-      </section>
-
-      <section id="tab-categorias" class="tab" hidden>
-        <form class="a-bar" id="catForm">
-          <input id="catNew" placeholder="Nueva categoría" required />
-          <button class="btn" type="submit">Agregar</button>
-        </form>
-        <div class="cats" id="catList"></div>
+      <!-- Ya recibí -->
+      <section id="view-recibidos" hidden>
+        <p class="hint">Esto ya no aparece en la página que mandas. Solo tú lo ves aquí.</p>
+        <div id="recList" class="items"></div>
       </section>
     </main>
 
     <footer class="a-foot">
+      <p class="shortcuts">
+        <span><kbd>N</kbd> nuevo regalo</span>
+        <span><kbd>/</kbd> buscar</span>
+        <span><kbd>⌘</kbd><kbd>Z</kbd> deshacer</span>
+        <span><kbd>Esc</kbd> cerrar</span>
+      </p>
       <button class="link" id="logout">Desconectar este dispositivo</button>
     </footer>
+
+    <button class="fab" id="fab" aria-label="Agregar regalo">+</button>
   </div>
 
-  <!-- Formulario de regalo -->
-  <dialog id="itemDlg">
-    <button class="close" type="button" data-close aria-label="Cerrar">×</button>
-    <form id="itemForm" class="item-form">
-      <h2 id="formTitle">Nuevo regalo</h2>
-      <label class="f full">Nombre
-        <input name="nombre" required maxlength="120" />
-      </label>
-      <label class="f">Categoría
-        <select name="categoria" id="fCat"></select>
-      </label>
-      <label class="f" id="newCatWrap" hidden>Nombre de la nueva categoría
-        <input id="fNewCat" maxlength="40" />
-      </label>
-      <label class="f">Precio aprox. (MXN)
-        <input name="precio" type="number" min="0" step="1" inputmode="numeric" placeholder="Opcional" />
-      </label>
-      <fieldset class="f full ganas-pick">
-        <legend>¿Cuántas ganas le tienes?</legend>
-        <label><input type="radio" name="ganas" value="1" /> <span>Estaría lindo</span></label>
-        <label><input type="radio" name="ganas" value="2" checked /> <span>Me encantaría</span></label>
-        <label><input type="radio" name="ganas" value="3" /> <span>Lo que más quiero</span></label>
-      </fieldset>
-      <label class="f full">Link de dónde comprarlo
-        <input name="link" type="url" placeholder="https://…" />
-      </label>
-      <label class="f full">Foto (link de imagen)
-        <input name="imagen" type="url" placeholder="https://… (opcional)" />
-      </label>
-      <label class="f">Emoji (si no hay foto)
-        <input name="emoji" maxlength="8" placeholder="🎁" />
-      </label>
-      <div class="f preview" id="preview"></div>
-      <label class="f full">Notas (talla, color, modelo…)
-        <textarea name="notas" rows="2" maxlength="400"></textarea>
-      </label>
-      <label class="f full check">
-        <input type="checkbox" name="recibido" /> Ya lo recibí (no se muestra en la página pública)
-      </label>
-      <div class="form-actions full">
-        <button class="btn" type="submit">Guardar</button>
-        <button class="btn ghost" type="button" data-close>Cancelar</button>
+  <!-- ============ Hoja de regalo ============ -->
+  <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
+    <form id="itemForm" novalidate>
+      <div class="sheet-head">
+        <h2 id="sheetTitle">Nuevo regalo</h2>
+        <button class="x" type="button" data-close aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="fields">
+          <div class="f link-box">
+            <span class="lbl">Link del producto <small>(Amazon, Liverpool, Mercado Libre…)</small></span>
+            <div class="link-row">
+              <input name="link" type="url" placeholder="Pega el link aquí" autocomplete="off" />
+              <button type="button" class="btn sm" id="autofill">Autollenar</button>
+            </div>
+            <small class="help" id="linkHelp">Pega el link y traigo el nombre, la foto y la descripción. Puedes cambiar todo después.</small>
+          </div>
+
+          <label class="f">
+            <span class="lbl">¿Qué quieres? <i>*</i></span>
+            <input name="nombre" maxlength="120" placeholder="Ej. Audífonos inalámbricos" autocomplete="off" />
+            <small class="ferr" id="nombreErr" hidden>Ponle un nombre</small>
+          </label>
+
+          <div class="f">
+            <span class="lbl">Categoría</span>
+            <div class="cat-pills" id="catPills" role="radiogroup" aria-label="Categoría"></div>
+            <div class="inline-new" id="inlineNewCat" hidden>
+              <input id="inlineNewCatInput" placeholder="Nueva categoría" maxlength="40" />
+              <button type="button" class="btn sm" id="inlineNewCatOk">Agregar</button>
+            </div>
+          </div>
+
+          <div class="two">
+            <label class="f">
+              <span class="lbl">Precio aproximado</span>
+              <div class="money">
+                <span>$</span>
+                <input name="precio" type="number" min="0" step="1" inputmode="numeric" placeholder="Opcional" />
+                <span>MXN</span>
+              </div>
+              <small class="help" id="rangoHelp"></small>
+            </label>
+            <div class="f">
+              <span class="lbl">Cantidad</span>
+              <div class="stepper">
+                <button type="button" data-step="-1" aria-label="Menos">−</button>
+                <input name="cantidad" type="number" min="1" max="99" value="1" inputmode="numeric" />
+                <button type="button" data-step="1" aria-label="Más">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="f">
+            <span class="lbl">¿Cuántas ganas le tienes?</span>
+            <div class="seg" role="radiogroup" aria-label="Ganas">
+              <label><input type="radio" name="ganas" value="1" /><span>Estaría lindo</span></label>
+              <label><input type="radio" name="ganas" value="2" checked /><span>Me encantaría</span></label>
+              <label><input type="radio" name="ganas" value="3" /><span>Lo que más quiero</span></label>
+            </div>
+            <small class="help">“Lo que más quiero” sale con la etiqueta <b>Favorito</b>.</small>
+          </div>
+
+
+          <div class="f">
+            <span class="lbl">Imagen</span>
+            <div class="img-tabs" role="tablist">
+              <button type="button" data-img="subir" class="on">Subir foto</button>
+              <button type="button" data-img="url">Pegar link</button>
+              <button type="button" data-img="emoji">Emoji</button>
+            </div>
+            <div class="img-pane" data-pane="subir">
+              <label class="drop" id="drop">
+                <input type="file" accept="image/*" id="fileInput" />
+                <span id="dropTxt">Toca para elegir una foto, o arrástrala aquí</span>
+              </label>
+            </div>
+            <div class="img-pane" data-pane="url" hidden>
+              <input name="imagen" type="url" placeholder="https://… (link directo a la imagen)" autocomplete="off" />
+            </div>
+            <div class="img-pane" data-pane="emoji" hidden>
+              <div class="emoji-grid" id="emojiGrid"></div>
+              <input name="emoji" maxlength="8" placeholder="O escribe otro emoji" />
+            </div>
+            <button type="button" class="link sm" id="clearImg" hidden>Quitar foto</button>
+          </div>
+
+          <label class="f">
+            <span class="lbl">Descripción y notas</span>
+            <textarea name="notas" maxlength="400" placeholder="Talla, color, modelo, “cualquiera de estos sirve”…" rows="3"></textarea>
+          </label>
+
+          <div class="f">
+            <span class="lbl">Otras tiendas donde lo venden <small>(opcional)</small></span>
+            <div id="extraLinks" class="extra-links"></div>
+            <button type="button" class="link sm" id="addExtraLink">+ Agregar otra tienda</button>
+          </div>
+
+          <label class="switch">
+            <input type="checkbox" name="recibido" />
+            <span class="track"><span class="knob"></span></span>
+            <span>Ya lo recibí <small>(se oculta de la página pública)</small></span>
+          </label>
+        </div>
+
+        <aside class="preview-col" aria-label="Vista previa">
+          <p class="lbl">Así lo verán</p>
+          <div class="preview-card" id="previewCard"></div>
+        </aside>
+      </div>
+
+      <div class="sheet-foot">
+        <button type="button" class="link danger" id="deleteInSheet" hidden>Eliminar</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn" id="saveBtn">Guardar</button>
       </div>
     </form>
   </dialog>
 
-  <div class="toast" id="toast" role="status"></div>
+  <!-- menú contextual -->
+  <div class="menu" id="menu" role="menu" hidden></div>
+
+  <!-- toast con deshacer -->
+  <div class="snack" id="snack" role="status" aria-live="polite">
+    <span id="snackTxt"></span>
+    <button id="snackUndo" hidden>Deshacer</button>
+  </div>
 
   <script src="config.js"></script>
   <script src="admin.js"></script>

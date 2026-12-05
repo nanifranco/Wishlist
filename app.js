@@ -23,6 +23,8 @@
       imagen: it.imagen || null,
       emoji: it.emoji || "🎁",
       notas: it.notas || "",
+      cantidad: Math.max(1, it.cantidad || 1),
+      tiendas: (it.tiendas || []).filter((u) => /^https?:\/\//i.test(u)),
     }));
 
   const RANGOS = [
@@ -44,6 +46,7 @@
     n == null ? "Precio variable" : "$" + n.toLocaleString("es-MX", { maximumFractionDigits: 0 });
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const host = (u) => { try { return new URL(u).hostname.replace(/^(www|articulo|listado)\./, ""); } catch { return "la tienda"; } };
   const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
   const dots = (n) =>
     `<span class="ganas" title="${ganasTxt[n]}">${[1, 2, 3].map((k) => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</span>`;
@@ -118,7 +121,7 @@
             <div class="cat">${esc(it.categoria)}</div>
             <div class="name">${esc(it.nombre)}</div>
             ${rangoDe(it)?.fun ? `<span class="price-tag">${esc(rangoDe(it).label)}</span>` : ""}
-            <div class="meta"><span class="price">${money(it.precio)}</span>${dots(it.ganas)}</div>
+            <div class="meta"><span class="price">${money(it.precio)}${it.cantidad > 1 ? ` <small class="qty-pub">× ${it.cantidad}</small>` : ""}</span>${dots(it.ganas)}</div>
           </div>
         </button>`)
       .join("");
@@ -139,9 +142,11 @@
           <span>${money(it.precio)}${rangoDe(it)?.fun ? ` <em class="muted">· ${esc(rangoDe(it).label)}</em>` : ""}</span>
           <span class="muted">${dots(it.ganas)}&nbsp; ${ganasTxt[it.ganas]}</span>
         </div>
+        ${it.cantidad > 1 ? `<p class="m-qty">Me gustaría tener <b>${it.cantidad}</b></p>` : ""}
         ${it.notas ? `<p class="m-notes">“${esc(it.notas)}”</p>` : ""}
         <div class="m-actions">
-          ${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Ver dónde comprarlo</a>` : ""}
+          ${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Ver en ${esc(host(link))}</a>` : ""}
+          ${it.tiendas.map((u) => `<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join("")}
           <button class="btn ghost" data-copy="${esc(it.id)}">Copiar link</button>
         </div>
       </div>`;
