@@ -185,31 +185,6 @@
     copy(url, "Link copiado");
   });
 
-  // --- sorpréndeme
-  function petals() {
-    const colors = ["#5a0f1d", "#8a1f33", "#b23a52", "#d9b8be"];
-    for (let i = 0; i < 40; i++) {
-      const p = document.createElement("div");
-      p.className = "petal";
-      p.style.left = Math.random() * 100 + "vw";
-      p.style.background = colors[i % colors.length];
-      p.style.setProperty("--dx", Math.random() * 160 - 80 + "px");
-      p.style.animationDuration = 2.4 + Math.random() * 1.8 + "s";
-      p.style.animationDelay = Math.random() * 0.4 + "s";
-      document.body.appendChild(p);
-      setTimeout(() => p.remove(), 4800);
-    }
-  }
-  $("#surpriseBtn").addEventListener("click", () => {
-    const pool = visible();
-    if (!pool.length) return toast("No hay nada con estos filtros");
-    const bag = pool.flatMap((i) => Array(i.ganas).fill(i));
-    const pick = bag[Math.floor(Math.random() * bag.length)];
-    document.querySelector(`.card[data-id="${CSS.escape(pick.id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-    petals();
-    setTimeout(() => open(pick.id), 700);
-  });
-
   render();
   const h = decodeURIComponent(location.hash.slice(1));
   if (h) setTimeout(() => open(h), 300);
